@@ -58,9 +58,9 @@ struct FinderTabRestoreOutcome: Equatable, Sendable {
 /// - a new tab is requested only while Finder is frontmost and its focused window is
 ///   the restored group (tab count, frame) with the tab aswas created last selected;
 ///   the first request also requires the created window to be Finder's front window;
-/// - a tab counts as created once the group's tab strip shows it and exactly one
-///   Finder window ID that did not exist before the request appeared; only that ID
-///   receives a folder;
+/// - a tab counts as created once the tab strip shows it and exactly one Finder window
+///   ID that did not exist before the request appeared with the group's bounds; only
+///   that ID receives a folder;
 /// - a tab that cannot show its folder is closed by its own ID, never by a keystroke.
 /// If any check fails, the remaining tabs are reported as failed instead of guessed.
 struct FinderTabRestorer: Sendable {
@@ -251,36 +251,27 @@ struct FinderTabRestorer: Sendable {
         case unexpectedWindow
     }
 
-    /// Waits until the tab strip of the restored group shows one more tab and exactly
-    /// one Finder window ID that did not exist before the request appeared. Both come
-    /// from the same request, so that ID is the new tab; only it will receive a folder.
+    /// Waits until the tab strip shows the new tab and exactly one new Finder window ID
+    /// with the group's bounds exists. Only that ID will receive a folder.
     private func waitForNewTab(
         excluding existingIDs: Set<Int>,
         groupBounds: [Double],
         expectedCount: Int
     ) async -> NewTabResult {
-        let clock = ContinuousClock()
-        let start = clock.now
-        var stripSeen: Duration?
-        var idSeen: Duration?
-        defer {
-            AswasLog.restore.info(
-                "Confirm detail: tab strip after \(stripSeen.map { String(Self.milliseconds($0)) } ?? "-") ms, new window ID after \(idSeen.map { String(Self.milliseconds($0)) } ?? "-") ms"
-            )
-        }
         for _ in 0..<max(newTabAttempts, 1) {
             await pause(pollIntervalNanoseconds)
-            let stripReady = await ui.focusedTabStrip().map {
-                isGroup($0, tabCount: expectedCount, groupBounds: groupBounds)
-            } ?? false
-            if stripReady, stripSeen == nil { stripSeen = clock.now - start }
-            guard let ids = try? await scripting.windowIDs() else { continue }
-            let newIDs = ids.subtracting(existingIDs)
-            if !newIDs.isEmpty, idSeen == nil { idSeen = clock.now - start }
-            if newIDs.count > 1 { return .unexpectedWindow }
-            if stripReady, let newID = newIDs.first {
-                return .created(newID)
+            guard let strip = await ui.focusedTabStrip(),
+                  isGroup(strip, tabCount: expectedCount, groupBounds: groupBounds),
+                  let ids = try? await scripting.windowIDs() else {
+                continue
             }
+            let newIDs = ids.subtracting(existingIDs)
+            if newIDs.count > 1 { return .unexpectedWindow }
+            guard let newID = newIDs.first,
+                  let bounds = try? await scripting.bounds(windowID: newID) else {
+                continue
+            }
+            if boundsMatch(bounds, groupBounds) { return .created(newID) }
         }
         // Tell a tab that never came apart from a window that opened instead of it.
         if let ids = try? await scripting.windowIDs() {
