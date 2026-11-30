@@ -56,9 +56,8 @@ public actor WorkspaceCaptureService {
     }
 
     private func capture(_ scope: WorkspaceCaptureScope) async throws -> FinderCaptureResult {
-        let capture = try await integration.captureCurrentState()
         switch scope {
-        case .allWindows: return capture
+        case .allWindows: return try await integration.captureCurrentState()
         case .frontWindow: return try await integration.captureFrontWindow()
         }
     }
