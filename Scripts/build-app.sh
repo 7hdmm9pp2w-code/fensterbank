@@ -5,7 +5,15 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 OUTPUT_DIR="${1:-${PROJECT_DIR}/build/Release}"
-SIGNING_IDENTITY="${ASWAS_SIGNING_IDENTITY:--}"
+SIGNING_IDENTITY="${ASWAS_SIGNING_IDENTITY:-}"
+if [[ -z "${SIGNING_IDENTITY}" ]]; then
+    # A certificate keeps macOS privacy grants (Finder Automation, Accessibility)
+    # across rebuilds. An ad-hoc signature changes with every build, so macOS asks
+    # again each time. Fall back to ad-hoc only when no certificate is installed.
+    SIGNING_IDENTITY="$(security find-identity -v -p codesigning 2>/dev/null \
+        | awk '/^ *[0-9]+\) [0-9A-F]{40} /{print $2; exit}')"
+    SIGNING_IDENTITY="${SIGNING_IDENTITY:--}"
+fi
 APP_NAME="aswas.app"
 FINAL_APP="${OUTPUT_DIR}/${APP_NAME}"
 
