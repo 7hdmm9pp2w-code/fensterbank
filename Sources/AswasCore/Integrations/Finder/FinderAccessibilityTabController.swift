@@ -389,8 +389,33 @@ final class FinderAccessibilityTabController: FinderTabUIDriving, @unchecked Sen
         ) == .success
     }
 
-    private func firstDescendant(of root: AXUIElement, matchingRole role: String) -> AXUIElement? {
-        descendants(of: root).first { elementRole($0) == role }
+    /// Breadth-first search that stops at the first match. A Finder window holds an
+    /// element per visible file, so collecting every descendant first cost thousands of
+    /// Accessibility round trips, while the tab bar sits near the top of the tree.
+    private func firstDescendant(
+        of root: AXUIElement,
+        matchingRole role: String,
+        maximumDepth: Int = 4
+    ) -> AXUIElement? {
+        var level: [AXUIElement] = [root]
+        var visited = 0
+        for _ in 0..<maximumDepth {
+            var next: [AXUIElement] = []
+            for element in level {
+                guard let children: [AXUIElement] = attribute(element, kAXChildrenAttribute as String) else {
+                    continue
+                }
+                for child in children {
+                    if elementRole(child) == role { return child }
+                    visited += 1
+                    if visited >= 2_000 { return nil }
+                }
+                next.append(contentsOf: children)
+            }
+            if next.isEmpty { break }
+            level = next
+        }
+        return nil
     }
 
     private func descendants(of root: AXUIElement) -> [AXUIElement] {
