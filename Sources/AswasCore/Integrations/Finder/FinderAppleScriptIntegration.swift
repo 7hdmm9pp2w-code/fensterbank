@@ -75,6 +75,46 @@ public actor FinderAppleScriptIntegration: FinderWorkspaceIntegration {
         }
     }
 
+    public func captureFrontWindow() async throws -> FinderCaptureResult {
+        guard AXIsProcessTrusted() else {
+            // Without Accessibility the tabs cannot be read; this refuses any window
+            // whose tab strip is not confirmed.
+            return try await captureCurrentState().limitedToFrontWindow()
+        }
+        let clock = ContinuousClock()
+        let start = clock.now
+        let capturer = FinderFrontWindowCapturer(
+            scripting: FinderAppleScriptFrontWindowScripting(scriptRunner: scriptRunner),
+            ui: tabController
+        )
+        let capture = try await capturer.capture()
+        let elapsed = Int(((clock.now - start) / .milliseconds(1)).rounded())
+        AswasLog.capture.info("Read the front window's \(capture.entries.count) tabs in \(elapsed) ms")
+
+        // Number the entries like Finder does (visible tab first) for the mapper.
+        let entries = capture.entries.enumerated().map { offset, entry in
+            var numbered = entry
+            numbered.index = offset == capture.selectedIndex ? 1 : offset + 2
+            return numbered
+        }
+        let snapshot = FinderCapturedTabSnapshot(
+            windowIDs: entries.map(\.id),
+            tabs: entries.map {
+                FinderTabState(
+                    path: PathNormalizer.normalize($0.path),
+                    displayName: $0.name.isEmpty ? nil : $0.name
+                )
+            },
+            selectedTabIndex: capture.selectedIndex
+        )
+        let displays = await displayProvider.snapshot()
+        return try FinderCapturePayloadMapper.map(
+            FinderCapturePayload(schemaVersion: 1, windows: entries, warnings: []),
+            displays: displays,
+            tabSnapshots: [snapshot]
+        ).limitedToFrontWindow()
+    }
+
     public func restore(
         _ state: FinderWorkspaceState,
         mode: RestoreMode
@@ -325,5 +365,23 @@ struct FinderAppleScriptTabScripting: FinderTabScripting {
             throw FinderIntegrationError.malformedResponse
         }
         return try JSONDecoder().decode(Payload.self, from: data)
+    }
+}
+
+/// Reads Finder's front window entry, the visible tab of the frontmost Finder window.
+struct FinderAppleScriptFrontWindowScripting: FinderFrontWindowScripting {
+    let scriptRunner: AppleScriptRunner
+
+    func frontWindowEntry() async throws -> FinderCapturedWindowPayload? {
+        do {
+            let output = try await scriptRunner.runBundledScript(named: "finder-front-window")
+            guard let data = output.data(using: .utf8) else { return nil }
+            return try JSONDecoder().decode(FinderCapturedWindowPayload.self, from: data)
+        } catch let failure as AppleScriptFailure where failure.number == -1743 {
+            throw FinderIntegrationError.permissionDenied
+        } catch {
+            // No Finder window, or the front window shows no folder (Recents, AirDrop).
+            return nil
+        }
     }
 }
