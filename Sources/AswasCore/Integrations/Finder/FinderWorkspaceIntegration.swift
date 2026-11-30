@@ -4,6 +4,8 @@ public protocol FinderWorkspaceIntegration: Sendable {
     func checkCapabilities() async -> FinderCapabilities
     func requestAutomationPermission() async -> AutomationPermissionStatus
     func captureCurrentState() async throws -> FinderCaptureResult
+    /// Captures only the frontmost Finder window and its tabs.
+    func captureFrontWindow() async throws -> FinderCaptureResult
     func restore(
         _ state: FinderWorkspaceState,
         mode: RestoreMode
@@ -11,6 +13,12 @@ public protocol FinderWorkspaceIntegration: Sendable {
     func closeManagedWindows(
         _ windows: [FinderWindowReference]
     ) async throws -> FinderCloseResult
+}
+
+public extension FinderWorkspaceIntegration {
+    func captureFrontWindow() async throws -> FinderCaptureResult {
+        try await captureCurrentState().limitedToFrontWindow()
+    }
 }
 
 public enum FinderIntegrationError: LocalizedError, Equatable, Sendable {

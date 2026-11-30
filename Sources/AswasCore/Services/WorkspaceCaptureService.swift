@@ -59,7 +59,7 @@ public actor WorkspaceCaptureService {
         let capture = try await integration.captureCurrentState()
         switch scope {
         case .allWindows: return capture
-        case .frontWindow: return try capture.limitedToFrontWindow()
+        case .frontWindow: return try await integration.captureFrontWindow()
         }
     }
 

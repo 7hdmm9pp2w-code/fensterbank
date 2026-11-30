@@ -540,3 +540,77 @@ private struct FinderContext {
     var element: AXUIElement
     var windows: [AXUIElement]
 }
+
+extension FinderAccessibilityTabController: FinderFrontTabUIDriving {
+    func tabStrip(showing entry: FinderCapturedWindowPayload) async -> FinderFrontTabStrip? {
+        guard AXIsProcessTrusted(), let context = finderContext(),
+              let match = window(showing: entry, titles: nil, in: context.windows) else {
+            return nil
+        }
+        return match.strip
+    }
+
+    func selectTab(
+        at index: Int,
+        inWindowShowing entry: FinderCapturedWindowPayload,
+        titles: [String]
+    ) async -> Bool {
+        guard AXIsProcessTrusted(), let context = finderContext(),
+              let match = window(showing: entry, titles: titles, in: context.windows),
+              let tabGroup = firstDescendant(of: match.window, matchingRole: kAXTabGroupRole as String) else {
+            return false
+        }
+        let buttons = tabs(in: tabGroup)
+        guard buttons.indices.contains(index) else { return false }
+        return select(tab: buttons[index])
+    }
+
+    /// The Accessibility window whose visible tab is `entry`: same selected title, same
+    /// tab titles if given, and the closest frame. Accessibility lists windows front to
+    /// back, so of two identical windows on top of each other the front one wins.
+    private func window(
+        showing entry: FinderCapturedWindowPayload,
+        titles: [String]?,
+        in windows: [AXUIElement]
+    ) -> (window: AXUIElement, strip: FinderFrontTabStrip)? {
+        var best: (window: AXUIElement, strip: FinderFrontTabStrip, distance: Double)?
+        for window in windows {
+            guard let strip = tabStrip(of: window, showing: entry.name),
+                  titles == nil || strip.titles == titles,
+                  let frame = windowFrame(window),
+                  entry.bounds.count == 4 else {
+                continue
+            }
+            let distance = abs(entry.bounds[0] - frame.x)
+                + abs(entry.bounds[1] - frame.y)
+                + abs((entry.bounds[2] - entry.bounds[0]) - frame.width)
+                + abs((entry.bounds[3] - entry.bounds[1]) - frame.height)
+            guard distance <= 240 else { continue }
+            if best == nil || distance < best!.distance {
+                best = (window, strip, distance)
+            }
+        }
+        return best.map { ($0.window, $0.strip) }
+    }
+
+    /// The window's tab titles and selected tab, which must show `visibleTitle`.
+    private func tabStrip(of window: AXUIElement, showing visibleTitle: String) -> FinderFrontTabStrip? {
+        guard let tabGroup = firstDescendant(of: window, matchingRole: kAXTabGroupRole as String) else {
+            guard let title: String = attribute(window, kAXTitleAttribute as String),
+                  title == visibleTitle else {
+                return nil
+            }
+            return FinderFrontTabStrip(titles: [title], selectedIndex: 0)
+        }
+        let elements = tabs(in: tabGroup)
+        let titles: [String] = elements.compactMap { attribute($0, kAXTitleAttribute as String) }
+        guard !elements.isEmpty, titles.count == elements.count else { return nil }
+        if let selected = elements.firstIndex(where: isSelected), titles[selected] == visibleTitle {
+            return FinderFrontTabStrip(titles: titles, selectedIndex: selected)
+        }
+        // If the selected state is not exposed, a unique title still identifies the tab.
+        let candidates = titles.indices.filter { titles[$0] == visibleTitle }
+        guard candidates.count == 1 else { return nil }
+        return FinderFrontTabStrip(titles: titles, selectedIndex: candidates[0])
+    }
+}

@@ -6,7 +6,7 @@ struct FinderCapturePayload: Decodable, Sendable {
     var warnings: [FinderCaptureWarningPayload]
 }
 
-struct FinderCapturedWindowPayload: Decodable, Sendable {
+struct FinderCapturedWindowPayload: Decodable, Equatable, Sendable {
     var id: Int
     var index: Int
     var name: String
