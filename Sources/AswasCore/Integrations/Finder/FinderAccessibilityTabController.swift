@@ -184,6 +184,10 @@ enum FinderCapturedTabMatcher {
 /// All callers are serialized by `FinderAppleScriptIntegration`.
 final class FinderAccessibilityTabController: FinderTabUIDriving, @unchecked Sendable {
     private let finderBundleIdentifier = "com.apple.finder"
+    // Searching Finder's menus costs hundreds of Accessibility round trips, so the
+    // "New Tab" item is found once and re-validated before each use.
+    private let menuItemLock = NSLock()
+    private var cachedNewTabItem: (pid: pid_t, element: AXUIElement)?
 
     func captureTabs(
         for windows: [FinderCapturedWindowPayload]
@@ -289,7 +293,7 @@ final class FinderAccessibilityTabController: FinderTabUIDriving, @unchecked Sen
 
     func requestNewFinderTab() async -> Bool {
         guard AXIsProcessTrusted(), let context = finderContext() else { return false }
-        if let menuItem = newTabMenuItem(in: context.element),
+        if let menuItem = newTabMenuItem(for: context),
            AXUIElementPerformAction(menuItem, kAXPressAction as CFString) == .success {
             return true
         }
@@ -469,9 +473,24 @@ final class FinderAccessibilityTabController: FinderTabUIDriving, @unchecked Sen
         return size
     }
 
+    private func newTabMenuItem(for context: FinderContext) -> AXUIElement? {
+        let pid = context.application.processIdentifier
+        menuItemLock.lock()
+        let cached = cachedNewTabItem
+        menuItemLock.unlock()
+        if let cached, cached.pid == pid, isNewTabItem(cached.element) {
+            return cached.element
+        }
+        guard let item = searchNewTabMenuItem(in: context.element) else { return nil }
+        menuItemLock.lock()
+        cachedNewTabItem = (pid, item)
+        menuItemLock.unlock()
+        return item
+    }
+
     /// Finds Finder's own "New Tab" item by its key equivalent (Command-T without other
     /// modifiers), which is the same in every system language.
-    private func newTabMenuItem(in application: AXUIElement) -> AXUIElement? {
+    private func searchNewTabMenuItem(in application: AXUIElement) -> AXUIElement? {
         guard let menuBar: AXUIElement = attribute(application, kAXMenuBarAttribute as String) else {
             return nil
         }

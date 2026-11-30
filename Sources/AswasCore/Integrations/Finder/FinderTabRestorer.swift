@@ -52,9 +52,9 @@ struct FinderTabRestoreOutcome: Equatable, Sendable {
 struct FinderTabRestorer: Sendable {
     var scripting: any FinderTabScripting
     var ui: any FinderTabUIDriving
-    var pollIntervalNanoseconds: UInt64 = 100_000_000
-    var frontmostAttempts = 15
-    var newTabAttempts = 20
+    var pollIntervalNanoseconds: UInt64 = 50_000_000
+    var frontmostAttempts = 30
+    var newTabAttempts = 40
     var boundsTolerance = 4.0
     var pause: @Sendable (UInt64) async -> Void = { nanoseconds in
         try? await Task.sleep(nanoseconds: nanoseconds)
@@ -71,6 +71,8 @@ struct FinderTabRestorer: Sendable {
             selectedTabRestored: selectedTabIndex == 0
         )
         guard !paths.isEmpty else { return outcome }
+        let clock = ContinuousClock()
+        let restoreStart = clock.now
 
         // Finder window IDs of the tabs in this group, in visual order.
         var groupTabIDs = [createdWindowID]
@@ -83,8 +85,10 @@ struct FinderTabRestorer: Sendable {
             return outcome
         }
         let groupBounds = groupFront.bounds
+        AswasLog.restore.info("Tab restore: window in front after \(Self.milliseconds(clock.now - restoreStart)) ms")
 
         for (offset, path) in paths.enumerated() {
+            let tabStart = clock.now
             let activeTabID = groupTabIDs[groupTabIDs.count - 1]
             if offset > 0, await waitUntilFront(windowID: activeTabID) == nil {
                 outcome.failedPaths.append(contentsOf: paths[offset...])
@@ -98,6 +102,7 @@ struct FinderTabRestorer: Sendable {
                 break
             }
 
+            let requested = clock.now
             let newTabID: Int
             switch await waitForNewTab(excluding: existingIDs, groupBounds: groupBounds) {
             case let .created(windowID):
@@ -113,6 +118,12 @@ struct FinderTabRestorer: Sendable {
             }
 
             groupTabIDs.append(newTabID)
+            let confirmed = clock.now
+            defer {
+                AswasLog.restore.info(
+                    "Tab \(offset + 2): request \(Self.milliseconds(requested - tabStart)) ms, confirm \(Self.milliseconds(confirmed - requested)) ms, folder \(Self.milliseconds(clock.now - confirmed)) ms"
+                )
+            }
             if (try? await scripting.setTarget(windowID: newTabID, path: path)) == true {
                 outcome.restoredAdditionalTabs += 1
                 restoredTabIndices.append(offset + 1)
@@ -163,7 +174,7 @@ struct FinderTabRestorer: Sendable {
                front.windowID == windowID {
                 return front
             }
-            if attempt % 5 == 0 {
+            if attempt % 10 == 0 {
                 await ui.activateFinder()
                 _ = try? await scripting.bringToFront(windowID: windowID)
             }
@@ -193,6 +204,10 @@ struct FinderTabRestorer: Sendable {
                 : .unexpectedWindow
         }
         return .timedOut
+    }
+
+    private static func milliseconds(_ duration: Duration) -> Int {
+        Int((duration / .milliseconds(1)).rounded())
     }
 
     private func boundsMatch(_ lhs: [Double], _ rhs: [Double]) -> Bool {
