@@ -26,6 +26,8 @@ struct MenuBarSaveView: View {
                 }
                 .padding(22)
                 .frame(width: 420)
+                // The scene title is fixed; name the window after the chosen action.
+                .navigationTitle(promptTitle)
             }
         }
         .onChange(of: request?.id, initial: true) { _, _ in
