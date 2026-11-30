@@ -311,20 +311,14 @@ final class FinderAccessibilityTabController: FinderTabUIDriving, @unchecked Sen
 
     func requestNewFinderTab() async -> Bool {
         guard AXIsProcessTrusted(), let context = finderContext() else { return false }
-        // While Finder is the active application, Command-T delivered to Finder's own
-        // process is the quickest request; it never reaches another application.
-        if await isFinderFrontmost(),
-           postCommandKey(virtualKey: 17, toProcess: context.application.processIdentifier) {
-            AswasLog.restore.info("New tab requested with Command-T to Finder")
-            return true
-        }
-        // Otherwise press Finder's own New Tab menu item.
         if let menuItem = newTabMenuItem(for: context),
            AXUIElementPerformAction(menuItem, kAXPressAction as CFString) == .success {
-            AswasLog.restore.info("New tab requested through Finder's menu")
             return true
         }
-        return false
+        // Fallback for a Finder whose menu could not be read: deliver Command-T to
+        // Finder's process only, and only while Finder is the active application.
+        guard await isFinderFrontmost() else { return false }
+        return postCommandKey(virtualKey: 17, toProcess: context.application.processIdentifier)
     }
 
     func selectTab(at index: Int) async -> Bool {

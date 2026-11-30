@@ -265,7 +265,7 @@ struct FinderTabRestorer: Sendable {
         var idSeen: Duration?
         defer {
             AswasLog.restore.info(
-                "Confirm detail: tab strip after \(stripSeen.map { String(Self.milliseconds($0)) } ?? "-", privacy: .public) ms, new window ID after \(idSeen.map { String(Self.milliseconds($0)) } ?? "-", privacy: .public) ms"
+                "Confirm detail: tab strip after \(stripSeen.map { String(Self.milliseconds($0)) } ?? "-") ms, new window ID after \(idSeen.map { String(Self.milliseconds($0)) } ?? "-") ms"
             )
         }
         for _ in 0..<max(newTabAttempts, 1) {
