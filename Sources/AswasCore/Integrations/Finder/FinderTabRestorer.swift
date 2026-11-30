@@ -11,14 +11,26 @@ protocol FinderTabScripting: Sendable {
     func frontWindow() async throws -> FinderFrontWindowIdentity?
     func windowIDs() async throws -> Set<Int>
     func bringToFront(windowID: Int) async throws -> Bool
+    func bounds(windowID: Int) async throws -> [Double]?
     func setTarget(windowID: Int, path: String) async throws -> Bool
     func closeWindow(windowID: Int) async throws -> Bool
 }
 
 /// The user-interface side of tab restore. Implementations must only ever act on
 /// Finder itself, never on whichever application happens to be frontmost.
+/// The tab strip of Finder's focused window as Accessibility reports it. The strip
+/// updates as soon as Finder adds a tab, well before Finder's scripting interface
+/// reports the new tab as its front window.
+struct FinderTabStripState: Equatable, Sendable {
+    var count: Int
+    /// `nil` when the selected state is not exposed.
+    var selectedIndex: Int?
+    var frame: CodableRect?
+}
+
 protocol FinderTabUIDriving: Sendable {
     func isFinderFrontmost() async -> Bool
+    func focusedTabStrip() async -> FinderTabStripState?
     func activateFinder() async
     func requestNewFinderTab() async -> Bool
     func selectTab(at index: Int) async -> Bool
@@ -43,10 +55,12 @@ struct FinderTabRestoreOutcome: Equatable, Sendable {
 /// Adds the remaining tabs to a Finder window that was just created by ID.
 ///
 /// Every step is verified before the next one starts:
-/// - a new tab is requested only while Finder is frontmost and the tab aswas created
-///   last is Finder's front window;
-/// - a folder is assigned only to a Finder window ID that did not exist before the
-///   request and that shares the restored window's bounds;
+/// - a new tab is requested only while Finder is frontmost and its focused window is
+///   the restored group (tab count, frame) with the tab aswas created last selected;
+///   the first request also requires the created window to be Finder's front window;
+/// - a tab counts as created once the tab strip shows it and exactly one Finder window
+///   ID that did not exist before the request appeared with the group's bounds; only
+///   that ID receives a folder;
 /// - a tab that cannot show its folder is closed by its own ID, never by a keystroke.
 /// If any check fails, the remaining tabs are reported as failed instead of guessed.
 struct FinderTabRestorer: Sendable {
@@ -90,7 +104,11 @@ struct FinderTabRestorer: Sendable {
         for (offset, path) in paths.enumerated() {
             let tabStart = clock.now
             let activeTabID = groupTabIDs[groupTabIDs.count - 1]
-            if offset > 0, await waitUntilFront(windowID: activeTabID) == nil {
+            if offset > 0, await !waitUntilGroupReady(
+                tabCount: groupTabIDs.count,
+                groupBounds: groupBounds,
+                activeTabID: activeTabID
+            ) {
                 outcome.failedPaths.append(contentsOf: paths[offset...])
                 outcome.stop = .finderNotFrontmost
                 break
@@ -104,7 +122,11 @@ struct FinderTabRestorer: Sendable {
 
             let requested = clock.now
             let newTabID: Int
-            switch await waitForNewTab(excluding: existingIDs, groupBounds: groupBounds) {
+            switch await waitForNewTab(
+                excluding: existingIDs,
+                groupBounds: groupBounds,
+                expectedCount: groupTabIDs.count + 1
+            ) {
             case let .created(windowID):
                 newTabID = windowID
             case .timedOut:
@@ -159,7 +181,12 @@ struct FinderTabRestorer: Sendable {
             return outcome
         }
         // Select only inside the restored group, never in another Finder window.
-        guard await waitUntilFront(windowID: groupTabIDs[groupTabIDs.count - 1]) != nil else {
+        guard let groupBounds = try? await scripting.bounds(windowID: groupTabIDs[0]),
+              await waitUntilGroupReady(
+                  tabCount: groupTabIDs.count,
+                  groupBounds: groupBounds,
+                  activeTabID: groupTabIDs[groupTabIDs.count - 1]
+              ) else {
             outcome.selectedTabRestored = false
             return outcome
         }
@@ -183,25 +210,77 @@ struct FinderTabRestorer: Sendable {
         return nil
     }
 
+    /// Finder is frontmost and its focused window is the restored group, showing
+    /// `tabCount` tabs with the last one selected, so a new tab is appended at the end.
+    private func waitUntilGroupReady(
+        tabCount: Int,
+        groupBounds: [Double],
+        activeTabID: Int
+    ) async -> Bool {
+        for attempt in 0..<max(frontmostAttempts, 1) {
+            if await ui.isFinderFrontmost(),
+               let strip = await ui.focusedTabStrip(),
+               isGroup(strip, tabCount: tabCount, groupBounds: groupBounds) {
+                return true
+            }
+            if attempt % 10 == 0 {
+                await ui.activateFinder()
+                _ = try? await scripting.bringToFront(windowID: activeTabID)
+            }
+            await pause(pollIntervalNanoseconds)
+        }
+        return false
+    }
+
+    private func isGroup(_ strip: FinderTabStripState, tabCount: Int, groupBounds: [Double]) -> Bool {
+        guard strip.count == tabCount,
+              strip.selectedIndex == nil || strip.selectedIndex == tabCount - 1 else {
+            return false
+        }
+        guard let frame = strip.frame, groupBounds.count == 4 else { return true }
+        let distance = abs(groupBounds[0] - frame.x)
+            + abs(groupBounds[1] - frame.y)
+            + abs((groupBounds[2] - groupBounds[0]) - frame.width)
+            + abs((groupBounds[3] - groupBounds[1]) - frame.height)
+        return distance <= 240
+    }
+
     private enum NewTabResult {
         case created(Int)
         case timedOut
         case unexpectedWindow
     }
 
+    /// Waits until the tab strip shows the new tab and exactly one new Finder window ID
+    /// with the group's bounds exists. Only that ID will receive a folder.
     private func waitForNewTab(
         excluding existingIDs: Set<Int>,
-        groupBounds: [Double]
+        groupBounds: [Double],
+        expectedCount: Int
     ) async -> NewTabResult {
         for _ in 0..<max(newTabAttempts, 1) {
             await pause(pollIntervalNanoseconds)
-            guard let front = try? await scripting.frontWindow(),
-                  !existingIDs.contains(front.windowID) else {
+            guard let strip = await ui.focusedTabStrip(),
+                  isGroup(strip, tabCount: expectedCount, groupBounds: groupBounds),
+                  let ids = try? await scripting.windowIDs() else {
                 continue
             }
-            return boundsMatch(front.bounds, groupBounds)
-                ? .created(front.windowID)
-                : .unexpectedWindow
+            let newIDs = ids.subtracting(existingIDs)
+            if newIDs.count > 1 { return .unexpectedWindow }
+            guard let newID = newIDs.first,
+                  let bounds = try? await scripting.bounds(windowID: newID) else {
+                continue
+            }
+            if boundsMatch(bounds, groupBounds) { return .created(newID) }
+        }
+        // Tell a tab that never came apart from a window that opened instead of it.
+        if let ids = try? await scripting.windowIDs() {
+            for newID in ids.subtracting(existingIDs) {
+                if let bounds = try? await scripting.bounds(windowID: newID),
+                   !boundsMatch(bounds, groupBounds) {
+                    return .unexpectedWindow
+                }
+            }
         }
         return .timedOut
     }

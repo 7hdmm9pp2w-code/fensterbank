@@ -168,6 +168,24 @@ final class FinderAccessibilityTabController: FinderTabUIDriving, @unchecked Sen
         }
     }
 
+    func focusedTabStrip() async -> FinderTabStripState? {
+        guard AXIsProcessTrusted(), let context = finderContext(),
+              let window: AXUIElement = attribute(context.element, kAXFocusedWindowAttribute as String) else {
+            return nil
+        }
+        let frame = windowFrame(window)
+        guard let tabGroup = firstDescendant(of: window, matchingRole: kAXTabGroupRole as String) else {
+            return FinderTabStripState(count: 1, selectedIndex: 0, frame: frame)
+        }
+        let buttons = tabs(in: tabGroup)
+        guard !buttons.isEmpty else { return nil }
+        return FinderTabStripState(
+            count: buttons.count,
+            selectedIndex: buttons.firstIndex(where: isSelected),
+            frame: frame
+        )
+    }
+
     func activateFinder() async {
         guard let application = NSRunningApplication.runningApplications(
             withBundleIdentifier: finderBundleIdentifier
