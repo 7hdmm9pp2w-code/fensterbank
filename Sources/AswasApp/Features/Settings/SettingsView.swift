@@ -7,7 +7,6 @@ struct SettingsView: View {
     @Bindable var appState: AppState
     @AppStorage("defaultRestoreMode") private var defaultRestoreMode = RestoreMode.open.rawValue
     @AppStorage("confirmBeforeReplace") private var confirmBeforeReplace = true
-    @AppStorage(AppDelegate.showMainWindowAtLaunchKey) private var showMainWindowAtLaunch = false
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @AppStorage(AswasLocalization.languageDefaultsKey)
     private var appLanguage = AswasLanguage.system.rawValue
@@ -22,7 +21,6 @@ struct SettingsView: View {
                         .tag(AswasLanguage.simplifiedChinese.rawValue)
                     Text(L10n.text("language.german")).tag(AswasLanguage.german.rawValue)
                 }
-                Toggle(L10n.text("settings.show_main_at_launch"), isOn: $showMainWindowAtLaunch)
                 Toggle(L10n.text("settings.launch_login"), isOn: $launchAtLogin)
                     .onChange(of: launchAtLogin) { _, enabled in
                         appState.setLaunchAtLogin(enabled)

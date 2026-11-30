@@ -126,7 +126,8 @@ struct MenuBarSaveView: View {
                 closeAfterSave: request.closeAfterSave,
                 scope: request.scope
             )
-            close()
+            resultNotice = appState.notice
+            appState.notice = nil
         }
     }
 
