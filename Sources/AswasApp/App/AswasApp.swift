@@ -13,7 +13,7 @@ struct AswasApp: App {
             MenuBarContent(appState: appState)
                 .id(appLanguage)
         } label: {
-            MenuBarStatusLabel()
+            MenuBarStatusLabel(appState: appState)
         }
         .menuBarExtraStyle(.menu)
 
@@ -40,12 +40,16 @@ struct AswasApp: App {
 }
 
 private struct MenuBarStatusLabel: View {
+    let appState: AppState
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         Label("aswas", systemImage: "folder.badge.gearshape")
             .task {
-                guard AppDelegate.consumeInitialMainWindowRequest() else { return }
+                // The menu lists workspaces even when the main window never opens.
+                await appState.refresh()
+                guard AppDelegate.consumeInitialMainWindowRequest(),
+                      !AppDelegate.isMenuBarOnly else { return }
                 AppDelegate.prepareToShowMainWindow()
                 openWindow(id: "main")
             }

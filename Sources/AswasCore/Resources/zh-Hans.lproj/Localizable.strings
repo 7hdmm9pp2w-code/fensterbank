@@ -9,6 +9,7 @@
 "menu.save_current" = "保存当前窗口…";
 "menu.save_front" = "保存最前面的窗口…";
 "menu.save_close" = "保存并关闭…";
+"menu.delete_workspace" = "删除工作区";
 "menu.open_app" = "打开 aswas";
 "menu.settings" = "设置…";
 "menu.quit" = "退出 aswas";
@@ -111,6 +112,8 @@
 "settings.advanced" = "高级";
 "settings.language" = "语言";
 "settings.launch_login" = "登录时启动";
+"settings.menu_bar_only" = "仅使用菜单栏";
+"settings.menu_bar_only_explanation" = "aswas 启动时不打开窗口，也不显示程序坞图标。结果会在菜单栏下方短暂显示；出现问题时会等待确认。如需完整窗口，请在菜单中选择“打开 aswas”。";
 "settings.default_restore" = "默认恢复模式";
 "settings.restore_open" = "追加";
 "settings.restore_replace" = "替换";
@@ -150,6 +153,7 @@
 "notice.updated_close_message" = "已保存当前 Finder 状态，然后关闭 %d 个窗口。%@";
 "notice.restored_title" = "%@ 已恢复";
 "notice.restored_message" = "已打开 %d 个窗口，恢复 %d 个文件夹。%@";
+"notice.deleted_title" = "%@ 已删除";
 "notice.operation_title" = "操作正在进行";
 "notice.operation_message" = "请等待当前 Finder 操作完成。";
 "notice.error_title" = "aswas 无法完成操作";

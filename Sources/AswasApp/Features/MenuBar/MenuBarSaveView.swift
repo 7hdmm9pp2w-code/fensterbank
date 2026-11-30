@@ -126,8 +126,13 @@ struct MenuBarSaveView: View {
                 closeAfterSave: request.closeAfterSave,
                 scope: request.scope
             )
-            resultNotice = appState.notice
-            appState.notice = nil
+            if let notice = appState.notice {
+                resultNotice = notice
+                appState.notice = nil
+            } else {
+                // Menu-bar-only mode showed the outcome without this window.
+                close()
+            }
         }
     }
 

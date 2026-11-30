@@ -38,6 +38,7 @@ Finder windows are part of your working memory: the project folder, references, 
 - Native Swift 6 and SwiftUI menu bar app for macOS 14+
 - Named workspace library with rename, update, restore, replace, and delete
 - One-click **Restore Last Workspace** for rapid context switching
+- Optional **Menu Bar Only** mode: no window or Dock icon at launch, brief result banners, delete from the menu
 - Display-aware window placement with off-screen recovery
 - Permission-gated Finder tab capture, ordering, selection, and restore
 - **Save Front Window** from the menu bar keeps just the frontmost Finder window and its tabs; other windows are neither saved nor closed, and updates keep that scope
