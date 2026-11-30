@@ -179,6 +179,10 @@ private actor FakeFinder: FinderTabScripting, FinderTabUIDriving {
         Set(windows.keys)
     }
 
+    func bounds(windowID: Int) -> [Double]? {
+        windows[windowID]
+    }
+
     func bringToFront(windowID: Int) -> Bool {
         guard windows[windowID] != nil else { return false }
         frontID = windowID
@@ -203,6 +207,15 @@ private actor FakeFinder: FinderTabScripting, FinderTabUIDriving {
 
     func isFinderFrontmost() -> Bool {
         finderFrontmost
+    }
+
+    func focusedTabStrip() -> FinderTabStripState? {
+        guard finderFrontmost, let frontID else { return nil }
+        guard let position = groupOrder.firstIndex(of: frontID) else {
+            // Another Finder window has focus.
+            return FinderTabStripState(count: 1, selectedIndex: 0, frame: nil)
+        }
+        return FinderTabStripState(count: groupOrder.count, selectedIndex: position, frame: nil)
     }
 
     func activateFinder() {

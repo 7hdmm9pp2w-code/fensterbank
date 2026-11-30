@@ -334,6 +334,15 @@ struct FinderAppleScriptTabScripting: FinderTabScripting {
         return payload.success
     }
 
+    func bounds(windowID: Int) async throws -> [Double]? {
+        let payload: FinderFrontWindowPayload = try await run(
+            "windowBoundsByID",
+            arguments: [String(windowID)]
+        )
+        guard payload.found, let bounds = payload.bounds, bounds.count == 4 else { return nil }
+        return bounds
+    }
+
     func setTarget(windowID: Int, path: String) async throws -> Bool {
         let payload: FinderSetTargetPayload = try await run(
             "setWindowTarget",
