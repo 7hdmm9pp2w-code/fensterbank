@@ -8,9 +8,11 @@
 
 Output: `build/Release/Fensterbank.app` with the Finder extension in
 `Contents/PlugIns/FensterbankFinderSync.appex`. The script signs with the first
-installed code-signing certificate, or with `FENSTERBANK_SIGNING_IDENTITY`. The App
-Group the app and the extension share starts with the signing team
-(`FENSTERBANK_TEAM_ID` overrides it), so both bundles must be signed by the same team.
+installed code-signing certificate, with `FENSTERBANK_SIGNING_IDENTITY`, or ad hoc
+(`FENSTERBANK_SIGNING_IDENTITY=-`). The app and the extension share no App Group: the
+app writes the button's list to `~/Library/Application Support/Fensterbank/finder-button.json`,
+which the extension may read through a read-only sandbox exception, so any signature
+works.
 
 The extension is signed first, with its sandbox entitlements, and the app around it
 afterwards. Never use `codesign --deep` to sign: it would give the extension the app's
@@ -22,8 +24,14 @@ entitlements.
 ./Scripts/package-release.sh
 ```
 
-Builds a universal app (Apple silicon and Intel) into `build/Package/`, checks both
-binaries for both architectures and writes `Fensterbank-<version>.zip` with its SHA-256.
+Builds a universal app (Apple silicon and Intel), signed ad hoc so the signature names
+no person, checks both binaries for both architectures and writes
+`build/Package/Fensterbank-<version>.zip` with its SHA-256. The unpacked app is built in
+a temporary folder; a second copy in the project would register a second Finder
+extension with the same identifier.
+
+Then update the cask in `7hdmm9pp2w-code/homebrew-tap` (`Casks/fensterbank.rb`): set
+`version` and `sha256` from the `.sha256` file.
 
 Publish it as a GitHub release:
 
@@ -42,9 +50,7 @@ FENSTERBANK_SIGNING_IDENTITY="Developer ID Application: Example (TEAMID)" \
   ./Scripts/package-release.sh
 xcrun notarytool submit build/Package/Fensterbank-<version>.zip \
   --keychain-profile FENSTERBANK_NOTARY --wait
-xcrun stapler staple build/Package/Fensterbank.app
-ditto -c -k --sequesterRsrc --keepParent build/Package/Fensterbank.app \
-  build/Package/Fensterbank-<version>.zip
+# unpack the zip, staple the app, and pack it again with ditto
 ```
 
 The build script uses `--timestamp=none`; notarization requires a secure timestamp, so

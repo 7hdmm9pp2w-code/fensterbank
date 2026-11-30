@@ -47,12 +47,27 @@ umbenennen, ansehen und aktualisieren und mehrere Fenster auf einmal sichern.
 
 ## Installation
 
+**Mit Homebrew:**
+
+```sh
+brew tap 7hdmm9pp2w-code/tap && brew trust 7hdmm9pp2w-code/tap
+brew install --cask fensterbank
+open -a Fensterbank
+```
+
+**Von Hand:**
+
 1. Lade `Fensterbank-<Version>.zip` von den
    [Releases](https://github.com/7hdmm9pp2w-code/fensterbank/releases) und ziehe
    `Fensterbank.app` in den Ordner **Programme**.
-2. Fensterbank ist (noch) nicht von Apple notarisiert. Beim ersten Öffnen blockiert
-   macOS die App. Öffne dann **Systemeinstellungen › Datenschutz & Sicherheit**, scrolle
-   nach unten und wähle bei Fensterbank **Dennoch öffnen**.
+2. Fensterbank ist ad hoc signiert und nicht von Apple notarisiert. Die Signatur nennt
+   deshalb keine Person, aber macOS blockiert die App beim ersten Öffnen. Öffne dann
+   **Systemeinstellungen › Datenschutz & Sicherheit**, scrolle nach unten und wähle bei
+   Fensterbank **Dennoch öffnen**. Alternativ hebst du die Sperre im Terminal auf:
+   `xattr -dr com.apple.quarantine /Applications/Fensterbank.app`
+
+Dann, gleich ob mit Homebrew oder von Hand:
+
 3. **Finder-Knopf einschalten.** Solange er aus ist, zeigt Fensterbank links unten im
    Fenster „Finder-Knopf ist ausgeschaltet“ mit **Einschalten …**. Das öffnet die Stelle
    in den Systemeinstellungen, an der Finder-Erweiterungen eingeschaltet werden
@@ -64,6 +79,9 @@ umbenennen, ansehen und aktualisieren und mehrere Fenster auf einmal sichern.
    **Bedienungshilfen** (Systemeinstellungen › Datenschutz & Sicherheit ›
    Bedienungshilfen). Ohne sie lassen sich nur Fenster mit einem Tab sichern.
 
+Weil die Signatur ad hoc ist, erkennt macOS eine neue Version nicht als dieselbe App.
+Nach einem Update fragt es deshalb Automation und Bedienungshilfen noch einmal ab.
+
 Damit der Knopf auch nach einem Neustart sofort reagiert, schalte in den Einstellungen
 **Beim Anmelden öffnen** ein. Nötig ist das nicht, denn der Knopf startet Fensterbank bei
 Bedarf selbst.
@@ -74,7 +92,9 @@ Bedarf selbst.
   Netz aus. Die Arbeitsbereiche liegen als JSON unter
   `~/Library/Application Support/Fensterbank/`.
 - **Die Finder-Erweiterung ist eingesperrt.** Sie läuft in der Sandbox, beobachtet keine
-  Ordner und kennt nur Namen und Kennungen der Arbeitsbereiche, nie Pfade. Jeder Klick
+  Ordner und darf genau eine Datei lesen: die Liste mit Namen und Kennungen der
+  Arbeitsbereiche, die die App für sie schreibt (`finder-button.json`). An die
+  gespeicherten Arbeitsbereiche mit ihren Pfaden kommt sie nicht heran. Jeder Klick
   wird als `fensterbank://`-Befehl an die App weitergereicht. Nur die App steuert den
   Finder.
 - **Tastendrücke gehen nur an den Finder.** Neue Tabs entstehen nur, solange der Finder
@@ -102,11 +122,10 @@ swift test
 open build/Release/Fensterbank.app
 ```
 
-Das Skript signiert mit dem ersten installierten Zertifikat. Ein kostenloses
-„Apple Development“-Zertifikat aus Xcode genügt. Damit behält macOS die Berechtigungen
-über Neubauten hinweg, und App und Finder-Erweiterung können sich eine App Group teilen.
-Ohne Zertifikat signiert das Skript ad hoc. Der Knopf funktioniert dann, zeigt aber keine
-Liste zum Wiederherstellen.
+Das Skript signiert mit dem ersten installierten Zertifikat, ohne Zertifikat ad hoc.
+Ein kostenloses „Apple Development“-Zertifikat aus Xcode hat den Vorteil, dass macOS die
+Berechtigungen über Neubauten hinweg behält. `Scripts/package-release.sh` baut das
+Release universell und ad hoc signiert.
 
 SwiftPM kann keine App-Erweiterung bauen. Deshalb übersetzt das Skript die Erweiterung in
 [`FinderSync/`](FinderSync) selbst mit `swiftc`, legt sie nach
@@ -147,14 +166,16 @@ several windows at once.
 **Install:** download `Fensterbank-<version>.zip` from the
 [releases](https://github.com/7hdmm9pp2w-code/fensterbank/releases), move the app to
 Applications, and allow it once under *System Settings › Privacy & Security › Open
-Anyway* (the build is not notarized yet). Then click **Turn On…** next to “Finder button
+Anyway* (the build is signed ad hoc and not notarized), or install it with Homebrew:
+`brew tap 7hdmm9pp2w-code/tap && brew trust 7hdmm9pp2w-code/tap && brew install --cask fensterbank`. Then click **Turn On…** next to “Finder button
 is off” in the app's window. It opens the place in System Settings where Finder
 extensions are switched on (*General › Login Items & Extensions*). If the button does
 not show up, use Finder's *View › Customize Toolbar…*. Finder Automation is required;
 Accessibility is required for windows with several tabs.
 
 **Privacy:** everything stays on your Mac. The sandboxed Finder extension watches no
-folders and only knows workspace names and IDs; the app does all Finder automation.
+folders and may read exactly one file, the list of workspace names and IDs the app
+writes for it; the app does all Finder automation.
 Logs contain counts and roles, never paths or names.
 
 **Build:** `swift test && ./Scripts/build-app.sh` (macOS 14+, Xcode 16+). SwiftPM cannot
