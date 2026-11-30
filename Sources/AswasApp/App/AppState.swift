@@ -8,6 +8,9 @@ struct UserFacingNotice: Identifiable, Equatable {
     let id = UUID()
     var title: String
     var message: String
+    /// Shown without the main window, problems wait for the user; everything else
+    /// is a short banner.
+    var isProblem = false
 }
 
 struct PendingReplace: Equatable {
@@ -88,10 +91,11 @@ final class AppState {
         isOperating = false
         capabilities = await integration.checkCapabilities()
         if status != .granted {
-            notice = UserFacingNotice(
+            present(UserFacingNotice(
                 title: L10n.text("notice.permission_title"),
-                message: L10n.text("notice.permission_message")
-            )
+                message: L10n.text("notice.permission_message"),
+                isProblem: true
+            ))
         }
     }
 
@@ -129,27 +133,29 @@ final class AppState {
                     scope: scope
                 )
                 await refreshAfterOperation()
-                notice = UserFacingNotice(
+                present(UserFacingNotice(
                     title: L10n.text("notice.saved_close_title", result.workspace.name),
                     message: L10n.text(
                         "notice.saved_close_message",
                         result.workspace.finder.windows.count,
                         result.closedWindowCount,
                         warningSuffix(result.warnings, errors: result.errors)
-                    )
-                )
+                    ),
+                    isProblem: !(result.warnings.isEmpty && result.errors.isEmpty)
+                ))
             } else {
                 let result = try await captureService.createWorkspace(named: name, scope: scope)
                 await refreshAfterOperation()
-                notice = UserFacingNotice(
+                present(UserFacingNotice(
                     title: L10n.text("notice.saved_title", result.workspace.name),
                     message: L10n.text(
                         "notice.saved_message",
                         result.workspace.finder.windows.count,
                         result.workspace.finder.tabCount,
                         warningSuffix(result.warnings, errors: [])
-                    )
-                )
+                    ),
+                    isProblem: !result.warnings.isEmpty
+                ))
             }
         } catch {
             showError(error)
@@ -162,14 +168,15 @@ final class AppState {
         do {
             let result = try await captureService.updateWorkspace(id: workspace.id)
             await refreshAfterOperation()
-            notice = UserFacingNotice(
+            present(UserFacingNotice(
                 title: L10n.text("notice.updated_title", result.workspace.name),
                 message: L10n.text(
                     "notice.updated_message",
                     result.workspace.finder.windows.count,
                     warningSuffix(result.warnings, errors: [])
-                )
-            )
+                ),
+                isProblem: !result.warnings.isEmpty
+            ))
         } catch {
             showError(error)
         }
@@ -181,14 +188,15 @@ final class AppState {
         do {
             let result = try await saveAndCloseService.updateWorkspaceAndClose(id: workspace.id)
             await refreshAfterOperation()
-            notice = UserFacingNotice(
+            present(UserFacingNotice(
                 title: L10n.text("notice.updated_close_title", result.workspace.name),
                 message: L10n.text(
                     "notice.updated_close_message",
                     result.closedWindowCount,
                     warningSuffix(result.warnings, errors: result.errors)
-                )
-            )
+                ),
+                isProblem: !(result.warnings.isEmpty && result.errors.isEmpty)
+            ))
         } catch {
             showError(error)
         }
@@ -205,15 +213,37 @@ final class AppState {
         }
     }
 
-    func deleteWorkspace(_ workspace: WorkspaceSnapshot) async {
-        guard beginOperation() else { return }
+    @discardableResult
+    func deleteWorkspace(_ workspace: WorkspaceSnapshot) async -> Bool {
+        guard beginOperation() else { return false }
         pendingDelete = nil
         defer { endOperation() }
         do {
             try await libraryService.delete(id: workspace.id)
             await refreshAfterOperation()
+            return true
         } catch {
             showError(error)
+            return false
+        }
+    }
+
+    /// Deletes from the menu bar after a confirmation that needs no main window.
+    func confirmDelete(_ workspace: WorkspaceSnapshot) async {
+        NSApp.activate(ignoringOtherApps: true)
+        let alert = NSAlert()
+        alert.messageText = L10n.text("workspace.delete_title")
+        alert.informativeText = workspace.name + "\n\n" + L10n.text("workspace.delete_message")
+        alert.alertStyle = .warning
+        alert.addButton(withTitle: L10n.text("common.delete"))
+        alert.addButton(withTitle: L10n.text("common.cancel"))
+        alert.buttons.first?.hasDestructiveAction = true
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        if await deleteWorkspace(workspace) {
+            NoticePresenter.present(UserFacingNotice(
+                title: L10n.text("notice.deleted_title", workspace.name),
+                message: ""
+            ))
         }
     }
 
@@ -226,6 +256,9 @@ final class AppState {
             do {
                 let preview = try await restoreService.previewReplace()
                 pendingReplace = PendingReplace(workspace: workspace, preview: preview)
+                if !AppDelegate.isMainWindowVisible {
+                    NotificationCenter.default.post(name: .aswasShowMainWindow, object: nil)
+                }
             } catch FinderIntegrationError.noReadableWindows {
                 endOperation()
                 await performRestore(workspace, mode: .open)
@@ -243,15 +276,16 @@ final class AppState {
         defer { endOperation() }
         do {
             let result = try await restoreService.restore(window: window)
-            notice = UserFacingNotice(
+            present(UserFacingNotice(
                 title: L10n.text("notice.window_opened_title"),
                 message: L10n.text(
                     "notice.window_opened_message",
                     result.restoredTabCount,
                     workspace.name,
                     warningSuffix(result.warnings, errors: result.errors)
-                )
-            )
+                ),
+                isProblem: !(result.warnings.isEmpty && result.errors.isEmpty)
+            ))
         } catch {
             showError(error)
         }
@@ -287,15 +321,16 @@ final class AppState {
         defer { endOperation() }
         do {
             let result = try await restoreService.restore(id: workspace.id, mode: mode)
-            notice = UserFacingNotice(
+            present(UserFacingNotice(
                 title: L10n.text("notice.restored_title", workspace.name),
                 message: L10n.text(
                     "notice.restored_message",
                     result.restoredWindowCount,
                     result.restoredTabCount,
                     warningSuffix(result.warnings, errors: result.errors)
-                )
-            )
+                ),
+                isProblem: !(result.warnings.isEmpty && result.errors.isEmpty)
+            ))
         } catch {
             showError(error)
         }
@@ -330,10 +365,10 @@ final class AppState {
 
     private func beginOperation() -> Bool {
         guard !isOperating else {
-            notice = UserFacingNotice(
+            present(UserFacingNotice(
                 title: L10n.text("notice.operation_title"),
                 message: L10n.text("notice.operation_message")
-            )
+            ))
             return false
         }
         isOperating = true
@@ -368,11 +403,23 @@ final class AppState {
             + (details.isEmpty ? "" : "\n\(details)")
     }
 
+    /// Shows an outcome where the user will see it. While the main window or the save
+    /// prompt is open (and menu-bar-only mode is off), that window shows it as before;
+    /// otherwise a banner or, for problems, an alert appears without any window.
+    private func present(_ notice: UserFacingNotice) {
+        if !AppDelegate.isMenuBarOnly, pendingMenuSave != nil || AppDelegate.isMainWindowVisible {
+            self.notice = notice
+        } else {
+            NoticePresenter.present(notice)
+        }
+    }
+
     private func showError(_ error: Error) {
-        notice = UserFacingNotice(
+        present(UserFacingNotice(
             title: L10n.text("notice.error_title"),
             message: (error as? LocalizedError)?.errorDescription
-                ?? L10n.text("notice.unknown_error")
-        )
+                ?? L10n.text("notice.unknown_error"),
+            isProblem: true
+        ))
     }
 }

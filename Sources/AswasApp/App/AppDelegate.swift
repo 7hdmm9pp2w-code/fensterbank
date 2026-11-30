@@ -4,9 +4,23 @@ import AswasCore
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private static var initialMainWindowRequested = false
+    static let menuBarOnlyKey = "menuBarOnly"
+
+    /// Menu-bar-only mode: no main window at launch, outcomes without the window.
+    static var isMenuBarOnly: Bool {
+        UserDefaults.standard.bool(forKey: menuBarOnlyKey)
+    }
+
+    static var isMainWindowVisible: Bool {
+        NSApp.windows.contains { isMainWindow($0) && $0.isVisible }
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        Self.prepareToShowMainWindow()
+        if Self.isMenuBarOnly {
+            NSApp.setActivationPolicy(.accessory)
+        } else {
+            Self.prepareToShowMainWindow()
+        }
         observeMainWindowLifecycle()
         AswasLog.app.info("aswas launched")
     }
