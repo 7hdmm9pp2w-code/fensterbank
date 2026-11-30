@@ -1,4 +1,53 @@
 on run
+    -- One Apple event for all windows: a record per window keeps each window's
+    -- properties together, even if the window order changes meanwhile. Only the
+    -- folder of each window needs its own event.
+    try
+        tell application "Finder" to set windowRecords to properties of every window
+    on error
+        return my captureEachWindow()
+    end try
+
+    set capturedWindows to {}
+    set captureWarnings to {}
+    tell application "Finder"
+        repeat with windowRecord in windowRecords
+            try
+                set windowID to id of windowRecord
+                set windowIndex to index of windowRecord
+                set windowName to name of windowRecord
+                set windowBounds to bounds of windowRecord
+                set windowPath to POSIX path of ((target of windowRecord) as alias)
+                set windowView to my normalizedViewName((current view of windowRecord) as text)
+
+                set windowJSON to "{" & ¬
+                    "\"id\":" & windowID & "," & ¬
+                    "\"index\":" & windowIndex & "," & ¬
+                    "\"name\":\"" & my jsonEscape(windowName) & "\"," & ¬
+                    "\"path\":\"" & my jsonEscape(windowPath) & "\"," & ¬
+                    "\"bounds\":[" & my boundsJSON(windowBounds) & "]," & ¬
+                    "\"viewMode\":\"" & windowView & "\"" & ¬
+                    "}"
+                set end of capturedWindows to windowJSON
+            on error errorMessage number errorNumber
+                set warningJSON to "{" & ¬
+                    "\"code\":\"windowUnreadable\"," & ¬
+                    "\"errorNumber\":" & errorNumber & "," & ¬
+                    "\"message\":\"" & my jsonEscape(errorMessage) & "\"" & ¬
+                    "}"
+                set end of captureWarnings to warningJSON
+            end try
+        end repeat
+    end tell
+
+    return "{" & ¬
+        "\"schemaVersion\":1," & ¬
+        "\"windows\":[" & my joinText(capturedWindows, ",") & "]," & ¬
+        "\"warnings\":[" & my joinText(captureWarnings, ",") & "]" & ¬
+        "}"
+end run
+
+on captureEachWindow()
     set capturedWindows to {}
     set captureWarnings to {}
 
@@ -39,7 +88,7 @@ on run
         "\"windows\":[" & my joinText(capturedWindows, ",") & "]," & ¬
         "\"warnings\":[" & my joinText(captureWarnings, ",") & "]" & ¬
         "}"
-end run
+end captureEachWindow
 
 on normalizedViewName(viewName)
     if viewName is "icon view" then return "icon"

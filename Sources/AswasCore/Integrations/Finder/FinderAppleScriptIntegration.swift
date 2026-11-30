@@ -36,7 +36,12 @@ public actor FinderAppleScriptIntegration: FinderWorkspaceIntegration {
 
     public func captureCurrentState() async throws -> FinderCaptureResult {
         do {
+            let clock = ContinuousClock()
+            let scriptStart = clock.now
             let output = try await scriptRunner.runBundledScript(named: "finder-capture")
+            AswasLog.capture.info(
+                "Finder capture script took \(Int(((clock.now - scriptStart) / .milliseconds(1)).rounded())) ms"
+            )
             guard let data = output.data(using: .utf8) else {
                 throw FinderIntegrationError.malformedResponse
             }
