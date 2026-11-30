@@ -43,19 +43,6 @@ on windowIDList()
     return "[" & joinedIDs & "]"
 end windowIDList
 
-on windowBoundsByID(windowIDText)
-    set requestedID to windowIDText as integer
-    try
-        tell application "Finder"
-            if not (exists window id requestedID) then return "{\"found\":false}"
-            set windowBounds to bounds of window id requestedID
-        end tell
-        return "{\"found\":true,\"bounds\":[" & my boundsJSON(windowBounds) & "]}"
-    on error
-        return "{\"found\":false}"
-    end try
-end windowBoundsByID
-
 on bringWindowToFront(windowIDText)
     set requestedID to windowIDText as integer
     try
