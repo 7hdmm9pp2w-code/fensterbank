@@ -1,4 +1,5 @@
 import AswasCore
+import FensterbankShared
 import SwiftUI
 
 @main
@@ -49,7 +50,11 @@ private struct MenuBarStatusLabel: View {
     private var appLanguage = AswasLanguage.system.rawValue
 
     var body: some View {
-        Label("Fensterbank", systemImage: "rectangle.stack")
+        Label {
+            Text("Fensterbank")
+        } icon: {
+            Image(nsImage: FensterbankGlyph.image(pointSize: 16))
+        }
             .task {
                 // The menu lists workspaces even when the main window never opens.
                 await appState.refresh()

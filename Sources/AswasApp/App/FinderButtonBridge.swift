@@ -17,13 +17,9 @@ enum FinderButtonBridge {
         FIFinderSyncController.showExtensionManagementInterface()
     }
 
-    /// Writes the workspace names and IDs, never folder paths, into the App Group
-    /// container the sandboxed extension may read.
+    /// Writes the workspace names and IDs, never folder paths, into the one file the
+    /// sandboxed extension may read.
     static func publish(_ workspaces: [WorkspaceSnapshot]) {
-        guard let container = FinderButtonIndex.containerURL() else {
-            AswasLog.app.error("App Group container unavailable; the Finder button keeps its last list")
-            return
-        }
         let index = FinderButtonIndex(
             entries: workspaces.map {
                 FinderButtonEntry(
@@ -36,7 +32,7 @@ enum FinderButtonBridge {
             languageCode: AswasLocalization.language.localizationCode
         )
         do {
-            try index.write(to: container)
+            try index.write(to: FinderButtonIndex.sharedDirectory())
         } catch {
             AswasLog.app.error("Finder button list could not be written")
         }

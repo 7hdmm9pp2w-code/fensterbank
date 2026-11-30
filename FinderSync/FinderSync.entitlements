@@ -4,9 +4,11 @@
 <dict>
     <key>com.apple.security.app-sandbox</key>
     <true/>
-    <key>com.apple.security.application-groups</key>
+    <!-- The list the app writes for the Finder button, and nothing else: the
+         workspaces with their folder paths beside it stay out of reach. -->
+    <key>com.apple.security.temporary-exception.files.home-relative-path.read-only</key>
     <array>
-        <string>$(FENSTERBANK_APP_GROUP)</string>
+        <string>/Library/Application Support/Fensterbank/finder-button.json</string>
     </array>
 </dict>
 </plist>

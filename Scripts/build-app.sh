@@ -3,8 +3,8 @@
 #
 #   Scripts/build-app.sh [output-dir]
 #
-# FENSTERBANK_SIGNING_IDENTITY  codesign identity (default: the first one installed)
-# FENSTERBANK_TEAM_ID           team that prefixes the App Group (default: from the certificate)
+# FENSTERBANK_SIGNING_IDENTITY  codesign identity (default: the first one installed;
+#                               "-" signs ad hoc, as public releases do)
 # FENSTERBANK_UNIVERSAL=1       build for Apple silicon and Intel
 
 set -euo pipefail
@@ -23,31 +23,11 @@ MINIMUM_MACOS="14.0"
 SIGNING_IDENTITY="${FENSTERBANK_SIGNING_IDENTITY:-${ASWAS_SIGNING_IDENTITY:-}}"
 if [[ -z "${SIGNING_IDENTITY}" ]]; then
     # A certificate keeps macOS privacy grants (Finder Automation, Accessibility)
-    # across rebuilds and lets the app and its extension share an App Group. An
-    # ad-hoc signature changes with every build. Fall back to it only when no
-    # certificate is installed.
+    # across rebuilds. An ad-hoc signature changes with every build, so macOS asks
+    # again each time. Fall back to it only when no certificate is installed.
     SIGNING_IDENTITY="$(security find-identity -v -p codesigning 2>/dev/null \
         | awk '/^ *[0-9]+\) [0-9A-F]{40} /{print $2; exit}')"
     SIGNING_IDENTITY="${SIGNING_IDENTITY:--}"
-fi
-
-# The App Group must start with the team that signs both bundles.
-TEAM_ID="${FENSTERBANK_TEAM_ID:-}"
-if [[ -z "${TEAM_ID}" && "${SIGNING_IDENTITY}" != "-" ]]; then
-    IDENTITY_NAME="${SIGNING_IDENTITY}"
-    if [[ "${SIGNING_IDENTITY}" =~ ^[0-9A-F]{40}$ ]]; then
-        IDENTITY_NAME="$(security find-identity -v -p codesigning \
-            | awk -v hash="${SIGNING_IDENTITY}" '$2 == hash { sub(/^[^"]*"/, ""); sub(/"$/, ""); print; exit }')"
-    fi
-    TEAM_ID="$(security find-certificate -c "${IDENTITY_NAME}" -p 2>/dev/null \
-        | openssl x509 -noout -subject -nameopt multiline 2>/dev/null \
-        | awk -F' = ' '/organizationalUnitName/ { print $2; exit }')"
-fi
-APP_GROUP=""
-if [[ -n "${TEAM_ID}" ]]; then
-    APP_GROUP="${TEAM_ID}.${BUNDLE_ID}"
-else
-    echo "warning: no team ID; the Finder button will not see the workspace list" >&2
 fi
 
 FINAL_APP="${OUTPUT_DIR}/${APP_NAME}"
@@ -76,7 +56,6 @@ BIN_PATH="$(swift build --package-path "${PROJECT_DIR}" -c release ${SWIFT_ARCH_
 mkdir -p "${STAGED_APP}/Contents/MacOS" "${STAGED_APP}/Contents/Resources/Scripts"
 cp "${BIN_PATH}/${PRODUCT}" "${STAGED_APP}/Contents/MacOS/${PRODUCT}"
 cp "${PROJECT_DIR}/Configuration/Info.plist" "${STAGED_APP}/Contents/Info.plist"
-plutil -replace FensterbankAppGroup -string "${APP_GROUP}" "${STAGED_APP}/Contents/Info.plist"
 printf 'APPL????' > "${STAGED_APP}/Contents/PkgInfo"
 cp "${PROJECT_DIR}/Sources/AswasCore/Resources/Scripts/"*.applescript \
     "${STAGED_APP}/Contents/Resources/Scripts/"
@@ -121,23 +100,10 @@ for key in CFBundleShortVersionString CFBundleVersion; do
         "$(plutil -extract "${key}" raw "${STAGED_APP}/Contents/Info.plist")" \
         "${STAGED_EXTENSION}/Contents/Info.plist"
 done
-plutil -replace FensterbankAppGroup -string "${APP_GROUP}" "${STAGED_EXTENSION}/Contents/Info.plist"
 printf 'XPC!????' > "${STAGED_EXTENSION}/Contents/PkgInfo"
 for localization in en de; do
     cp -R "${PROJECT_DIR}/FinderSync/${localization}.lproj" "${STAGED_EXTENSION}/Contents/Resources/"
 done
-
-# --- Entitlements with the App Group of this team ------------------------------
-make_entitlements() {
-    local source="$1" target="$2"
-    sed "s/\$(FENSTERBANK_APP_GROUP)/${APP_GROUP}/" "${source}" > "${target}"
-    if [[ -z "${APP_GROUP}" ]]; then
-        plutil -remove com.apple.security.application-groups "${target}"
-    fi
-    plutil -lint "${target}" > /dev/null
-}
-make_entitlements "${PROJECT_DIR}/Configuration/Fensterbank.entitlements" "${STAGING_DIR}/app.entitlements"
-make_entitlements "${PROJECT_DIR}/FinderSync/FinderSync.entitlements" "${STAGING_DIR}/extension.entitlements"
 
 dot_clean -m "${STAGED_APP}"
 xattr -cr "${STAGED_APP}"
@@ -145,10 +111,10 @@ xattr -cr "${STAGED_APP}"
 # --- Signing: the extension first, then the app around it ----------------------
 # No --deep: it would sign the extension again with the app's entitlements.
 codesign --force --options runtime --timestamp=none \
-    --entitlements "${STAGING_DIR}/extension.entitlements" \
+    --entitlements "${PROJECT_DIR}/FinderSync/FinderSync.entitlements" \
     --sign "${SIGNING_IDENTITY}" "${STAGED_EXTENSION}"
 codesign --force --options runtime --timestamp=none \
-    --entitlements "${STAGING_DIR}/app.entitlements" \
+    --entitlements "${PROJECT_DIR}/Configuration/Fensterbank.entitlements" \
     --sign "${SIGNING_IDENTITY}" "${STAGED_APP}"
 
 # Replace the previous build in place. A second copy elsewhere would register a
@@ -163,4 +129,4 @@ codesign --verify --deep --strict --verbose=2 "${FINAL_APP}"
 plutil -lint "${FINAL_APP}/Contents/Info.plist" "${FINAL_APP}/Contents/PlugIns/${EXTENSION}.appex/Contents/Info.plist"
 
 echo "Built ${FINAL_APP}"
-echo "App Group: ${APP_GROUP:-none}"
+echo "Signed with: ${SIGNING_IDENTITY/#-/ad hoc}"
