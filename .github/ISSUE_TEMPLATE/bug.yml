@@ -1,16 +1,16 @@
 name: Bug report
-description: Report reproducible incorrect behavior in aswas.
+description: Report reproducible incorrect behavior in Fensterbank.
 title: "[Bug]: "
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for helping improve aswas. Remove usernames and private filesystem paths before submitting.
+        Thanks for helping improve Fensterbank. Remove usernames and private filesystem paths before submitting.
   - type: input
     id: version
     attributes:
-      label: aswas version or commit
+      label: Fensterbank version or commit
       placeholder: main at abc1234
     validations:
       required: true

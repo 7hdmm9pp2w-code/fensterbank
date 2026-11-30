@@ -1,173 +1,168 @@
 <div align="center">
-  <img src="Assets/Brand/app-icon-1024.png" width="132" alt="aswas app icon">
-  <h1>aswas</h1>
-  <p><strong>Put your Finder workspace back exactly where you left it.</strong></p>
-  <p>A native macOS menu bar companion for saving, closing, switching, and restoring groups of Finder windows.</p>
-
-  <p>
-    <a href="README.md">English</a> ·
-    <a href="README.zh-CN.md">简体中文</a>
-  </p>
+  <img src="Assets/Brand/app-icon-1024.png" width="132" alt="Fensterbank-Icon: ein Fenster auf einer Fensterbank">
+  <h1>Fensterbank</h1>
+  <p><strong>Finder-Fenster samt Tabs ablegen und mit einem Klick zurückholen – über einen Knopf direkt in der Finder-Symbolleiste.</strong></p>
 
   <p>
     <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-111827?logo=apple&logoColor=white">
-    <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6.0-F05138?logo=swift&logoColor=white">
-    <a href="https://github.com/x1phyr/aswas/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/x1phyr/aswas/actions/workflows/ci.yml/badge.svg"></a>
-    <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-5B7CFF.svg"></a>
+    <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white">
+    <a href="LICENSE"><img alt="MIT-Lizenz" src="https://img.shields.io/badge/Lizenz-MIT-5B7CFF.svg"></a>
   </p>
+
+  <p><a href="#english">English below</a></p>
 </div>
 
-Finder windows are part of your working memory: the project folder, references, exports, and the places you need next. **aswas turns that arrangement into a named workspace**. Save it before changing context, close it without losing the setup, and restore it later from the menu bar.
+Manche Termine brauchen immer dieselben Ordner: die Unterlagen für eine Verhandlung,
+die Folien für eine Präsentation, das Projekt für den Montag. Fensterbank legt ein
+Finder-Fenster mit all seinen Tabs als **Arbeitsbereich** ab und stellt es später genau so
+wieder her, mit derselben Tab-Reihenfolge, demselben aktiven Tab und auf demselben
+Bildschirm.
 
-![aswas workspace library showing sanitized demo workspaces and Finder tab groups](Assets/Brand/app-screenshot-en.png)
+Bedient wird Fensterbank über einen Knopf in der Symbolleiste jedes Finder-Fensters:
 
-> Real native macOS interface shown with sanitized demo workspace names and paths.
+```text
+ ┌───────────────┐
+ │ Fensterbank ▾ │
+ └───────────────┘
+   Dieses Fenster sichern
+   ───────────────────────
+   Wiederherstellen
+      Verhandlung Dienstag
+      Projekt Muster Pharma
+   ───────────────────────
+   Arbeitsbereich löschen ▸
+   ───────────────────────
+   Fensterbank öffnen …
+```
 
-## Why aswas
+- **Dieses Fenster sichern** legt das Fenster, in dem du klickst, samt Tabs ab. Der
+  Arbeitsbereich heißt wie der Ordner, der alle Tabs enthält. Sicherst du denselben Ordner
+  noch einmal, ersetzt der neue Stand den alten.
+- **Wiederherstellen** öffnet den Arbeitsbereich neben den Fenstern, die schon offen sind.
+- **Arbeitsbereich löschen** fragt nach und entfernt dann nur den gespeicherten Eintrag.
+  Deine Ordner und Dateien bleiben unberührt.
 
-<table>
-  <tr>
-    <td width="33%" valign="top"><strong>🧠 Preserve context</strong><br><br>Save readable Finder windows, folder locations, window bounds, view modes, and display placement as one workspace.</td>
-    <td width="33%" valign="top"><strong>⚡ Switch cleanly</strong><br><br><em>Save &amp; Close</em> persists first and only then closes the exact windows that were captured—never every Finder window.</td>
-    <td width="33%" valign="top"><strong>↩️ Restore safely</strong><br><br>Open alongside existing windows, or preview and confirm a Replace restore. Missing folders do not block the rest.</td>
-  </tr>
-</table>
+Dazu gibt es ein Symbol in der Menüleiste und ein Fenster. Dort kannst du Arbeitsbereiche
+umbenennen, ansehen und aktualisieren und mehrere Fenster auf einmal sichern.
 
-## Highlights
+## Installation
 
-- Native Swift 6 and SwiftUI menu bar app for macOS 14+
-- Named workspace library with rename, update, restore, replace, and delete
-- One-click **Restore Last Workspace** for rapid context switching
-- Optional **Menu Bar Only** mode: no window or Dock icon at launch, brief result banners, delete from the menu
-- Display-aware window placement with off-screen recovery
-- Permission-gated Finder tab capture, ordering, selection, and restore
-- **Save Front Window** from the menu bar keeps just the frontmost Finder window and its tabs; other windows are neither saved nor closed, and updates keep that scope
-- Finder list, icon, column, and gallery view restoration where supported
-- English, Simplified Chinese, German, and **Follow System** language modes
-- Finder Automation permission guidance built into Settings
-- Optional Launch at Login through Apple's `SMAppService`
-- Atomic local JSON storage with backups and damaged-file isolation
-- Privacy-aware logging with paths private in release builds
+1. Lade `Fensterbank-<Version>.zip` von den
+   [Releases](https://github.com/7hdmm9pp2w-code/fensterbank/releases) und ziehe
+   `Fensterbank.app` in den Ordner **Programme**.
+2. Fensterbank ist (noch) nicht von Apple notarisiert. Beim ersten Öffnen blockiert
+   macOS die App. Öffne dann **Systemeinstellungen › Datenschutz & Sicherheit**, scrolle
+   nach unten und wähle bei Fensterbank **Dennoch öffnen**.
+3. **Finder-Knopf einschalten.** Solange er aus ist, zeigt Fensterbank links unten im
+   Fenster „Finder-Knopf ist ausgeschaltet“ mit **Einschalten …**. Das öffnet die Stelle
+   in den Systemeinstellungen, an der Finder-Erweiterungen eingeschaltet werden
+   (**Allgemein › Anmeldeobjekte & Erweiterungen**). Dort schaltest du Fensterbank ein.
+4. Steht der Knopf danach nicht in der Finder-Symbolleiste, wähle im Finder
+   **Darstellung › Symbolleiste anpassen …** und ziehe „Fensterbank“ hinein.
+5. Beim ersten Sichern fragt macOS, ob Fensterbank den Finder steuern darf
+   (**Automation**). Für Fenster mit mehreren Tabs braucht Fensterbank außerdem die
+   **Bedienungshilfen** (Systemeinstellungen › Datenschutz & Sicherheit ›
+   Bedienungshilfen). Ohne sie lassen sich nur Fenster mit einem Tab sichern.
 
-## Quick start
+Damit der Knopf auch nach einem Neustart sofort reagiert, schalte in den Einstellungen
+**Beim Anmelden öffnen** ein. Nötig ist das nicht, denn der Knopf startet Fensterbank bei
+Bedarf selbst.
 
-### Build from source
+## Was Fensterbank tut und was nicht
 
-You need macOS 14 or later and Xcode 16 or later.
+- **Alles bleibt auf deinem Mac.** Fensterbank kommt ohne Konto, Cloud, Statistik und
+  Netz aus. Die Arbeitsbereiche liegen als JSON unter
+  `~/Library/Application Support/Fensterbank/`.
+- **Die Finder-Erweiterung ist eingesperrt.** Sie läuft in der Sandbox, beobachtet keine
+  Ordner und kennt nur Namen und Kennungen der Arbeitsbereiche, nie Pfade. Jeder Klick
+  wird als `fensterbank://`-Befehl an die App weitergereicht. Nur die App steuert den
+  Finder.
+- **Tastendrücke gehen nur an den Finder.** Neue Tabs entstehen nur, solange der Finder
+  vorne ist. Kein anderes Programm erhält Tastendrücke.
+- **Fenster werden nur per Kennung geschlossen**, und zwar nur solche, die gerade gesichert
+  wurden. Einen Befehl wie „alle Fenster schließen“ gibt es nicht.
+- **Das Protokoll enthält keine Pfade oder Namen**, nur Zahlen und Rollen:
+
+  ```sh
+  /usr/bin/log show --last 10m --info --predicate 'subsystem == "io.github.7hdmm9pp2w-code.fensterbank"'
+  ```
+
+Wer vorher aswas benutzt hat, bekommt beim ersten Start eine **Kopie** der
+aswas-Arbeitsbereiche. Der aswas-Ordner bleibt unverändert.
+
+## Selbst bauen
+
+Du brauchst macOS 14 oder neuer und Xcode 16 oder neuer.
 
 ```sh
-git clone https://github.com/x1phyr/aswas.git
-cd aswas
+git clone https://github.com/7hdmm9pp2w-code/fensterbank.git
+cd fensterbank
 swift test
 ./Scripts/build-app.sh
-open build/Release/aswas.app
+open build/Release/Fensterbank.app
 ```
 
-The build script creates an ad-hoc signed app bundle with Hardened Runtime enabled. For Developer ID signing and notarization, follow the [release guide](Docs/Release.md).
+Das Skript signiert mit dem ersten installierten Zertifikat. Ein kostenloses
+„Apple Development“-Zertifikat aus Xcode genügt. Damit behält macOS die Berechtigungen
+über Neubauten hinweg, und App und Finder-Erweiterung können sich eine App Group teilen.
+Ohne Zertifikat signiert das Skript ad hoc. Der Knopf funktioniert dann, zeigt aber keine
+Liste zum Wiederherstellen.
 
-### First run
+SwiftPM kann keine App-Erweiterung bauen. Deshalb übersetzt das Skript die Erweiterung in
+[`FinderSync/`](FinderSync) selbst mit `swiftc`, legt sie nach
+`Contents/PlugIns/FensterbankFinderSync.appex` und signiert sie vor der App. Den Ablauf
+für ein Release beschreibt [Docs/Release.md](Docs/Release.md).
 
-1. Open the app and find the aswas icon in the menu bar.
-2. Choose **Save Current Workspace** while the Finder windows you want are open.
-3. Approve Finder Automation when macOS asks.
-4. To preserve Finder tab groups, open **Settings → Permissions** and grant Accessibility. Without it, single-tab Finder windows remain usable, but saving or updating stops when a multi-tab window is detected because its order cannot be verified safely.
-5. Restore the workspace in **Open** mode, or use **Replace…** to preview and confirm which existing windows will close.
+## Dank
 
-## How it protects your work
+Fensterbank beruht auf **[aswas](https://github.com/x1phyr/aswas)** von
+[x1phyr](https://github.com/x1phyr), veröffentlicht unter der MIT-Lizenz. Danke für die
+solide Grundlage! Erfassung, Wiederherstellung und Bildschirm-Platzierung stammen von
+dort, ebenso die Sorgfalt beim Schließen von Fenstern. Fensterbank ergänzt den
+Finder-Knopf, das `fensterbank://`-Schema, das Sichern des vordersten Fensters und eine
+robustere Tab-Erfassung unter neueren macOS-Versionen. Was davon allgemein nützt, geht als
+Pull Request an aswas zurück.
 
-Saving and restoring Finder state touches real windows, so the destructive boundary is deliberately narrow:
+Die Dokumente unter [Docs/](Docs) stammen größtenteils aus aswas und beschreiben den
+gemeinsamen Kern (`AswasCore`).
 
-- **Save & Close is save-first.** Capture, validation, and persistence must all succeed before any Finder window closes.
-- **Only captured window IDs close.** aswas never sends a blanket `close every window` command.
-- **Replace is explicit.** It previews readable windows and always requires confirmation.
-- **Restore is resilient.** Missing or unreachable folders are skipped while valid folders continue.
-- **Operations are serialized.** Repeated restore clicks cannot start competing restore jobs.
-- **Your data stays local.** aswas has no account, analytics, sync service, or network requirement.
+## Lizenz
 
-## Language and appearance
+[MIT](LICENSE). Der Copyright-Vermerk von aswas bleibt erhalten und reist mit jeder Kopie
+der App mit (`Contents/Resources/LICENSE.txt`).
 
-Open **Settings → General → Language** and choose:
+---
 
-- Follow System
-- English
-- 简体中文
+<a id="english"></a>
 
-The app updates immediately. Its interface uses native materials and follows your macOS light or dark appearance.
+## English
 
-## Finder capability note
+**Fensterbank** (German for *windowsill*) puts a button into the toolbar of every Finder
+window. **Save This Window** stores the window and all its tabs as a workspace.
+**Restore** brings it back with the same tab order, selected tab and display, and
+**Delete Workspace** removes a saved entry after asking (your folders are never touched).
+A menu bar icon and a library window offer the rest: rename, preview, update, save
+several windows at once.
 
-Finder's installed scripting dictionary exposes each Finder tab as a window-like entry, but does not expose the containing tab group. aswas currently groups candidate entries by shared bounds, then uses Accessibility tab titles and child order to reconstruct the visual group and selected tab. If reliable order is unavailable, a multi-tab save or update is rejected instead of persisting shuffled data; the previous workspace and current Finder windows remain unchanged.
+**Install:** download `Fensterbank-<version>.zip` from the
+[releases](https://github.com/7hdmm9pp2w-code/fensterbank/releases), move the app to
+Applications, and allow it once under *System Settings › Privacy & Security › Open
+Anyway* (the build is not notarized yet). Then click **Turn On…** next to “Finder button
+is off” in the app's window. It opens the place in System Settings where Finder
+extensions are switched on (*General › Login Items & Extensions*). If the button does
+not show up, use Finder's *View › Customize Toolbar…*. Finder Automation is required;
+Accessibility is required for windows with several tabs.
 
-This reconstruction is still best effort. Separate windows can share identical bounds, different folders can have the same Finder title, and tab restoration relies on Finder UI automation. Treat those cases as release-test boundaries rather than guaranteed behavior.
+**Privacy:** everything stays on your Mac. The sandboxed Finder extension watches no
+folders and only knows workspace names and IDs; the app does all Finder automation.
+Logs contain counts and roles, never paths or names.
 
-The verified baseline and the remaining edge cases are tracked in the [Finder capability matrix](Docs/FinderCapabilityMatrix.md) and [manual test plan](Docs/MVPManualTestPlan.md).
+**Build:** `swift test && ./Scripts/build-app.sh` (macOS 14+, Xcode 16+). SwiftPM cannot
+build app extensions, so the script compiles [`FinderSync/`](FinderSync) with `swiftc`
+and embeds and signs it before the app.
 
-## Local data
+**Thanks** to [x1phyr](https://github.com/x1phyr) for
+**[aswas](https://github.com/x1phyr/aswas)** (MIT), on which Fensterbank is built.
+Generally useful changes go back to aswas as pull requests.
 
-Workspace data is stored as versioned JSON under:
-
-```text
-~/Library/Application Support/aswas/
-├── workspaces/
-├── backups/
-└── corrupt/
-```
-
-Filenames use stable UUIDs rather than workspace names. Existing records are backed up before overwrite or delete, and a damaged record is isolated without preventing healthy workspaces from loading.
-
-## Architecture
-
-```text
-SwiftUI menu bar app
-        │
-        ├── Application services ── capture / save / restore / close
-        │
-        ├── Domain model ─────────── versioned workspace snapshots
-        │
-        └── Infrastructure ───────── Finder AppleScript + atomic JSON repository
-```
-
-`AswasCore` keeps Finder integration, persistence, validation, migration, and restore policy independent from the UI. An isolated Finder capability PoC remains available for regression work:
-
-```sh
-swift run AswasFinderPoC dictionary
-swift run AswasFinderPoC capture-native
-swift run AswasFinderPoC capabilities-native
-swift run AswasFinderPoC restore-native "$PWD" --allow-window-mutation
-```
-
-The mutation command creates and closes only its own test window.
-
-## Development
-
-```sh
-swift build
-swift test
-swift run aswas
-```
-
-The test suite covers domain validation, migrations, capture mapping, safe close ordering, repository concurrency and recovery, display placement, restore serialization, and localization.
-
-## Documentation
-
-- [Complete Chinese user guide](Docs/UserGuide.zh-CN.md)
-- [Architecture](Docs/Architecture.md)
-- [Finder capability matrix](Docs/FinderCapabilityMatrix.md)
-- [MVP manual test plan](Docs/MVPManualTestPlan.md)
-- [Phase 1 capability PoC test plan](Docs/Phase1ManualTestPlan.md)
-- [Release and notarization](Docs/Release.md)
-- [Contributing](CONTRIBUTING.md)
-- [Security policy](SECURITY.md)
-
-## Roadmap
-
-- Signed and notarized downloadable releases
-- Keyboard shortcuts and faster workspace switching
-- Optional workspace export and import
-- Broader cross-version validation for Finder's Accessibility tab structure
-
-Ideas and focused pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening one.
-
-## License
-
-aswas is available under the [MIT License](LICENSE).
+**License:** [MIT](LICENSE).

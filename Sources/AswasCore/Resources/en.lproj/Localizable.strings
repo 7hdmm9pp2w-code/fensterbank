@@ -10,9 +10,9 @@
 "menu.save_front" = "Save Front Window";
 "menu.save_close" = "Save & Close…";
 "menu.delete_workspace" = "Delete Workspace";
-"menu.open_app" = "Open aswas";
+"menu.open_app" = "Open Fensterbank";
 "menu.settings" = "Settings…";
-"menu.quit" = "Quit aswas";
+"menu.quit" = "Quit Fensterbank";
 
 "common.cancel" = "Cancel";
 "common.save" = "Save";
@@ -101,7 +101,7 @@
 
 "replace.title" = "Replace Current Finder Windows?";
 "replace.confirm" = "Close Current Windows and Restore";
-"replace.preview" = "aswas will close %d readable Finder windows before restoring %@:\n%@%@";
+"replace.preview" = "Fensterbank will close %d readable Finder windows before restoring %@:\n%@%@";
 "replace.more" = "\n…and %d more";
 
 "notice.window_opened_title" = "Window Opened";
@@ -113,7 +113,7 @@
 "settings.language" = "Language";
 "settings.launch_login" = "Launch at Login";
 "settings.menu_bar_only" = "Menu Bar Only";
-"settings.menu_bar_only_explanation" = "aswas starts without its window and Dock icon. Results appear briefly below the menu bar; problems wait for confirmation. Choose Open aswas in the menu for the full window.";
+"settings.menu_bar_only_explanation" = "Fensterbank starts without its window and Dock icon. Results appear briefly below the menu bar; problems wait for confirmation. Choose Open Fensterbank in the menu for the full window.";
 "settings.default_restore" = "Default Restore Mode";
 "settings.restore_open" = "Open";
 "settings.restore_replace" = "Replace";
@@ -125,8 +125,8 @@
 "settings.request_accessibility" = "Request Accessibility";
 "settings.open_accessibility_settings" = "Open System Settings";
 "settings.check_again" = "Check Again";
-"settings.accessibility_explanation" = "Accessibility enables complete Finder tab capture and restore. Without it, aswas continues to save each window's active folder only.";
-"settings.accessibility_waiting_explanation" = "Complete the macOS permission prompt first. aswas will check again when you return; it will not place another dialog over the system prompt.";
+"settings.accessibility_explanation" = "Accessibility enables complete Finder tab capture and restore. Without it, Fensterbank continues to save each window's active folder only.";
+"settings.accessibility_waiting_explanation" = "Complete the macOS permission prompt first. Fensterbank will check again when you return; it will not place another dialog over the system prompt.";
 "settings.open_data" = "Open Workspace Data Folder";
 "status.granted" = "Granted";
 "status.not_requested" = "Not Requested";
@@ -138,11 +138,11 @@
 "status.required" = "Required";
 
 "notice.permission_title" = "Finder Permission Needed";
-"notice.permission_message" = "Allow aswas to control Finder in System Settings › Privacy & Security › Automation, then choose Check Again.";
+"notice.permission_message" = "Allow Fensterbank to control Finder in System Settings › Privacy & Security › Automation, then choose Check Again.";
 "notice.accessibility_title" = "Accessibility Permission Needed";
-"notice.accessibility_message" = "Enable aswas in System Settings › Privacy & Security › Accessibility, then choose Check Again. Window-only saving remains available without this permission.";
+"notice.accessibility_message" = "Enable Fensterbank in System Settings › Privacy & Security › Accessibility, then choose Check Again. Window-only saving remains available without this permission.";
 "notice.accessibility_restore_title" = "Accessibility Needed to Restore Tabs";
-"notice.accessibility_restore_message" = "This workspace contains multiple Finder tabs. Enable aswas in System Settings › Privacy & Security › Accessibility, then restore again. Nothing was restored and existing Finder windows were left unchanged.";
+"notice.accessibility_restore_message" = "This workspace contains multiple Finder tabs. Enable Fensterbank in System Settings › Privacy & Security › Accessibility, then restore again. Nothing was restored and existing Finder windows were left unchanged.";
 "notice.saved_close_title" = "%@ Saved & Closed";
 "notice.saved_close_message" = "Saved %d windows. Closed %d.%@";
 "notice.saved_title" = "%@ Saved";
@@ -156,14 +156,14 @@
 "notice.deleted_title" = "%@ Deleted";
 "notice.operation_title" = "Operation in Progress";
 "notice.operation_message" = "Wait for the current Finder operation to finish.";
-"notice.error_title" = "aswas Couldn’t Complete the Operation";
+"notice.error_title" = "Fensterbank Couldn’t Complete the Operation";
 "notice.unknown_error" = "An unexpected error occurred. Please try again.";
 
 "error.schema_unsupported" = "Workspace schema version %d is not supported.";
 "error.empty_name" = "The workspace name cannot be empty.";
 "error.empty_workspace" = "No readable Finder windows were found.";
 "error.accessibility_required" = "Accessibility permission is required to restore multiple Finder tabs. Nothing was restored.";
-"error.tab_order_unavailable" = "A multi-tab Finder window was detected, but its tab order could not be read reliably. Nothing was saved, overwritten, or closed. Click once through the tabs of each Finder window with several tabs (Finder then updates their positions), and save again. If that does not help, check that aswas has Accessibility permission.";
+"error.tab_order_unavailable" = "A multi-tab Finder window was detected, but its tab order could not be read reliably. Nothing was saved, overwritten, or closed. Click once through the tabs of each Finder window with several tabs (Finder then updates their positions), and save again. If that does not help, check that Fensterbank has Accessibility permission.";
 "error.empty_window" = "A Finder window has no restorable folder.";
 "error.invalid_tab_index" = "A Finder window has an invalid selected tab index (%d).";
 "error.non_absolute_path" = "The saved folder path is not absolute: %@";
@@ -181,11 +181,11 @@
 "error.script_failed" = "Finder could not be read. Please try again.";
 "error.malformed_response" = "Finder returned window data in an unexpected format.";
 "error.operation_progress" = "Another Finder operation is already in progress.";
-"error.front_window_unavailable" = "The frontmost Finder window does not show a folder aswas can read. Bring the folder window to the front and save again. Nothing was saved or closed.";
+"error.front_window_unavailable" = "The frontmost Finder window does not show a folder Fensterbank can read. Bring the folder window to the front and save again. Nothing was saved or closed.";
 
 "warning.window_invalid_position" = "A Finder window had invalid position data and was skipped.";
 "warning.window_invalid_dimensions" = "A Finder window had invalid dimensions and was skipped.";
-"warning.tabs_unavailable_capture" = "Finder tab folders were grouped, but tab order or the selected tab could not be confirmed. Grant Accessibility permission and restart aswas for full fidelity.";
+"warning.tabs_unavailable_capture" = "Finder tab folders were grouped, but tab order or the selected tab could not be confirmed. Grant Accessibility permission and restart Fensterbank for full fidelity.";
 "warning.display_capture" = "Display information could not be read; window positions were saved without display matching data.";
 "warning.window_no_folder" = "A saved Finder window had no folder to restore.";
 "warning.window_create" = "A Finder window could not be created.";
@@ -193,10 +193,21 @@
 "warning.view_restore" = "A Finder window opened, but its saved view mode could not be restored.";
 "warning.extra_tabs" = "%d additional Finder tabs could not be restored with the public API.";
 "warning.tab_create" = "A Finder tab could not be restored: %@";
-"warning.tab_restore_stopped" = "aswas stopped adding Finder tabs because Finder was not in front or did not confirm a new tab. No existing tab was changed and no keystrokes went to other apps.";
+"warning.tab_restore_stopped" = "Fensterbank stopped adding Finder tabs because Finder was not in front or did not confirm a new tab. No existing tab was changed and no keystrokes went to other apps.";
 "warning.tab_selection" = "The Finder tabs were restored, but the previously selected tab could not be selected.";
 "warning.restore_permission" = "Finder Automation permission is required to restore this workspace.";
 "warning.close_failed" = "A saved Finder window could not be closed.";
 "warning.path_skipped" = "A saved folder is unavailable and was skipped.";
 "warning.display_fallback" = "The original display is unavailable; a window was moved to the current main display.";
 "warning.display_missing" = "Display information is unavailable; Finder will choose a window position.";
+
+/* Fensterbank: Finder button and About panel */
+"menu.about" = "About Fensterbank";
+"menu.enable_finder_button" = "Turn On Finder Button…";
+"about.credits" = "Fensterbank is built on aswas by x1phyr, released under the MIT License. Capture, restore and display placement come from there – thank you!";
+"finder_button.on" = "Finder button is on";
+"finder_button.off" = "Finder button is off";
+"finder_button.description" = "Save and restore right from the toolbar of every Finder window.";
+"finder_button.enable" = "Turn On…";
+"notice.workspace_missing_title" = "Workspace not found";
+"notice.workspace_missing_message" = "This workspace has been deleted in the meantime. Open the Finder button's menu again to see the current list.";

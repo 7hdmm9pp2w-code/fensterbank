@@ -93,6 +93,41 @@ struct WorkspaceListView: View {
         }
     }
 
+    /// Without the switch in System Settings the Finder button does not exist, and
+    /// nothing in Finder says so; this row does.
+    private var finderButtonStatus: some View {
+        HStack(spacing: 8) {
+            Image(systemName: appState.isFinderButtonEnabled ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
+                .foregroundStyle(appState.isFinderButtonEnabled ? Color.green : Color.orange)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(L10n.text(appState.isFinderButtonEnabled
+                    ? "finder_button.on"
+                    : "finder_button.off"))
+                    .font(.caption.weight(.medium))
+                Text(L10n.text("finder_button.description"))
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+            }
+            Spacer(minLength: 4)
+            if !appState.isFinderButtonEnabled {
+                Button(L10n.text("finder_button.enable")) {
+                    appState.showFinderButtonSettings()
+                }
+                .buttonStyle(.borderless)
+                .font(.caption)
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.top, 10)
+        .onReceive(NotificationCenter.default.publisher(
+            for: NSApplication.didBecomeActiveNotification
+        )) { _ in
+            // Coming back from System Settings shows the new state.
+            appState.refreshFinderButtonState()
+        }
+    }
+
     @ViewBuilder
     private var detailContent: some View {
         if let workspace = selectedWorkspace {
@@ -186,6 +221,7 @@ struct WorkspaceListView: View {
     private var permissionFooter: some View {
         VStack(spacing: 0) {
             SidebarHairline(axis: .horizontal)
+            finderButtonStatus
             HStack(spacing: 8) {
                 Image(systemName: permissionsReady ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
                     .foregroundStyle(permissionsReady ? Color.green : Color.orange)

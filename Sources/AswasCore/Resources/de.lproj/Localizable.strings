@@ -10,9 +10,9 @@
 "menu.save_front" = "Vorderstes Fenster sichern";
 "menu.save_close" = "Sichern & schließen …";
 "menu.delete_workspace" = "Arbeitsbereich löschen";
-"menu.open_app" = "aswas öffnen";
+"menu.open_app" = "Fensterbank öffnen";
 "menu.settings" = "Einstellungen …";
-"menu.quit" = "aswas beenden";
+"menu.quit" = "Fensterbank beenden";
 
 "common.cancel" = "Abbrechen";
 "common.save" = "Sichern";
@@ -101,7 +101,7 @@
 
 "replace.title" = "Aktuelle Finder-Fenster ersetzen?";
 "replace.confirm" = "Aktuelle Fenster schließen und wiederherstellen";
-"replace.preview" = "aswas schließt %d lesbare Finder-Fenster, bevor %@ wiederhergestellt wird:\n%@%@";
+"replace.preview" = "Fensterbank schließt %d lesbare Finder-Fenster, bevor %@ wiederhergestellt wird:\n%@%@";
 "replace.more" = "\n… und %d weitere";
 
 "notice.window_opened_title" = "Fenster geöffnet";
@@ -113,7 +113,7 @@
 "settings.language" = "Sprache";
 "settings.launch_login" = "Bei der Anmeldung starten";
 "settings.menu_bar_only" = "Nur Menüleiste";
-"settings.menu_bar_only_explanation" = "aswas startet ohne Fenster und ohne Dock-Symbol. Ergebnisse erscheinen kurz unter der Menüleiste, Probleme warten auf eine Bestätigung. Das große Fenster öffnet „aswas öffnen“ im Menü.";
+"settings.menu_bar_only_explanation" = "Fensterbank startet ohne Fenster und ohne Dock-Symbol. Ergebnisse erscheinen kurz unter der Menüleiste, Probleme warten auf eine Bestätigung. Das große Fenster öffnet „Fensterbank öffnen“ im Menü.";
 "settings.default_restore" = "Standardmodus beim Wiederherstellen";
 "settings.restore_open" = "Öffnen";
 "settings.restore_replace" = "Ersetzen";
@@ -125,8 +125,8 @@
 "settings.request_accessibility" = "Bedienungshilfen anfordern";
 "settings.open_accessibility_settings" = "Systemeinstellungen öffnen";
 "settings.check_again" = "Erneut prüfen";
-"settings.accessibility_explanation" = "Mit den Bedienungshilfen kann aswas Finder-Tabs vollständig sichern und wiederherstellen. Ohne sie sichert aswas nur den aktiven Ordner jedes Fensters.";
-"settings.accessibility_waiting_explanation" = "Bestätige zuerst die macOS-Abfrage. aswas prüft erneut, sobald du zurückkehrst, und legt keinen weiteren Dialog über die Systemabfrage.";
+"settings.accessibility_explanation" = "Mit den Bedienungshilfen kann Fensterbank Finder-Tabs vollständig sichern und wiederherstellen. Ohne sie sichert Fensterbank nur den aktiven Ordner jedes Fensters.";
+"settings.accessibility_waiting_explanation" = "Bestätige zuerst die macOS-Abfrage. Fensterbank prüft erneut, sobald du zurückkehrst, und legt keinen weiteren Dialog über die Systemabfrage.";
 "settings.open_data" = "Datenordner der Arbeitsbereiche öffnen";
 "status.granted" = "Erteilt";
 "status.not_requested" = "Nicht angefordert";
@@ -138,11 +138,11 @@
 "status.required" = "Erforderlich";
 
 "notice.permission_title" = "Finder-Berechtigung erforderlich";
-"notice.permission_message" = "Erlaube aswas unter Systemeinstellungen › Datenschutz & Sicherheit › Automation, den Finder zu steuern, und wähle dann „Erneut prüfen“.";
+"notice.permission_message" = "Erlaube Fensterbank unter Systemeinstellungen › Datenschutz & Sicherheit › Automation, den Finder zu steuern, und wähle dann „Erneut prüfen“.";
 "notice.accessibility_title" = "Bedienungshilfen erforderlich";
-"notice.accessibility_message" = "Aktiviere aswas unter Systemeinstellungen › Datenschutz & Sicherheit › Bedienungshilfen und wähle dann „Erneut prüfen“. Fenster ohne Tabs lassen sich auch ohne diese Berechtigung sichern.";
+"notice.accessibility_message" = "Aktiviere Fensterbank unter Systemeinstellungen › Datenschutz & Sicherheit › Bedienungshilfen und wähle dann „Erneut prüfen“. Fenster ohne Tabs lassen sich auch ohne diese Berechtigung sichern.";
 "notice.accessibility_restore_title" = "Bedienungshilfen zum Wiederherstellen von Tabs erforderlich";
-"notice.accessibility_restore_message" = "Dieser Arbeitsbereich enthält mehrere Finder-Tabs. Aktiviere aswas unter Systemeinstellungen › Datenschutz & Sicherheit › Bedienungshilfen und stelle ihn erneut wieder her. Es wurde nichts wiederhergestellt; die vorhandenen Finder-Fenster sind unverändert.";
+"notice.accessibility_restore_message" = "Dieser Arbeitsbereich enthält mehrere Finder-Tabs. Aktiviere Fensterbank unter Systemeinstellungen › Datenschutz & Sicherheit › Bedienungshilfen und stelle ihn erneut wieder her. Es wurde nichts wiederhergestellt; die vorhandenen Finder-Fenster sind unverändert.";
 "notice.saved_close_title" = "%@ gesichert & geschlossen";
 "notice.saved_close_message" = "%d Fenster gesichert, %d geschlossen.%@";
 "notice.saved_title" = "%@ gesichert";
@@ -156,14 +156,14 @@
 "notice.deleted_title" = "%@ gelöscht";
 "notice.operation_title" = "Vorgang läuft";
 "notice.operation_message" = "Warte, bis der aktuelle Finder-Vorgang abgeschlossen ist.";
-"notice.error_title" = "aswas konnte den Vorgang nicht abschließen";
+"notice.error_title" = "Fensterbank konnte den Vorgang nicht abschließen";
 "notice.unknown_error" = "Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es erneut.";
 
 "error.schema_unsupported" = "Die Schemaversion %d des Arbeitsbereichs wird nicht unterstützt.";
 "error.empty_name" = "Der Name des Arbeitsbereichs darf nicht leer sein.";
 "error.empty_workspace" = "Es wurden keine lesbaren Finder-Fenster gefunden.";
 "error.accessibility_required" = "Zum Wiederherstellen mehrerer Finder-Tabs sind die Bedienungshilfen erforderlich. Es wurde nichts wiederhergestellt.";
-"error.tab_order_unavailable" = "Ein Finder-Fenster mit mehreren Tabs wurde erkannt, aber seine Tab-Reihenfolge ließ sich nicht zuverlässig lesen. Es wurde nichts gesichert, überschrieben oder geschlossen. Klicke in jedem Finder-Fenster mit mehreren Tabs einmal alle Tabs durch (der Finder aktualisiert dann ihre Positionen) und sichere erneut. Hilft das nicht, prüfe, ob aswas die Bedienungshilfen hat.";
+"error.tab_order_unavailable" = "Ein Finder-Fenster mit mehreren Tabs wurde erkannt, aber seine Tab-Reihenfolge ließ sich nicht zuverlässig lesen. Es wurde nichts gesichert, überschrieben oder geschlossen. Klicke in jedem Finder-Fenster mit mehreren Tabs einmal alle Tabs durch (der Finder aktualisiert dann ihre Positionen) und sichere erneut. Hilft das nicht, prüfe, ob Fensterbank die Bedienungshilfen hat.";
 "error.empty_window" = "Ein Finder-Fenster hat keinen wiederherstellbaren Ordner.";
 "error.invalid_tab_index" = "Ein Finder-Fenster hat einen ungültigen Index für den ausgewählten Tab (%d).";
 "error.non_absolute_path" = "Der gesicherte Ordnerpfad ist nicht absolut: %@";
@@ -181,11 +181,11 @@
 "error.script_failed" = "Der Finder konnte nicht gelesen werden. Bitte versuche es erneut.";
 "error.malformed_response" = "Der Finder hat Fensterdaten in einem unerwarteten Format geliefert.";
 "error.operation_progress" = "Ein anderer Finder-Vorgang läuft bereits.";
-"error.front_window_unavailable" = "Das vorderste Finder-Fenster zeigt keinen Ordner, den aswas lesen kann. Hole das Ordnerfenster nach vorn und sichere erneut. Es wurde nichts gesichert oder geschlossen.";
+"error.front_window_unavailable" = "Das vorderste Finder-Fenster zeigt keinen Ordner, den Fensterbank lesen kann. Hole das Ordnerfenster nach vorn und sichere erneut. Es wurde nichts gesichert oder geschlossen.";
 
 "warning.window_invalid_position" = "Ein Finder-Fenster hatte ungültige Positionsdaten und wurde übersprungen.";
 "warning.window_invalid_dimensions" = "Ein Finder-Fenster hatte ungültige Abmessungen und wurde übersprungen.";
-"warning.tabs_unavailable_capture" = "Die Ordner der Finder-Tabs wurden gruppiert, aber Tab-Reihenfolge oder ausgewählter Tab ließen sich nicht bestätigen. Erteile die Bedienungshilfen und starte aswas neu, um alles vollständig zu erfassen.";
+"warning.tabs_unavailable_capture" = "Die Ordner der Finder-Tabs wurden gruppiert, aber Tab-Reihenfolge oder ausgewählter Tab ließen sich nicht bestätigen. Erteile die Bedienungshilfen und starte Fensterbank neu, um alles vollständig zu erfassen.";
 "warning.display_capture" = "Die Bildschirminformationen ließen sich nicht lesen; die Fensterpositionen wurden ohne Bildschirmzuordnung gesichert.";
 "warning.window_no_folder" = "Ein gesichertes Finder-Fenster hatte keinen wiederherstellbaren Ordner.";
 "warning.window_create" = "Ein Finder-Fenster konnte nicht erstellt werden.";
@@ -193,10 +193,21 @@
 "warning.view_restore" = "Ein Finder-Fenster wurde geöffnet, aber seine gesicherte Darstellung ließ sich nicht wiederherstellen.";
 "warning.extra_tabs" = "%d weitere Finder-Tabs konnten mit der öffentlichen Schnittstelle nicht wiederhergestellt werden.";
 "warning.tab_create" = "Ein Finder-Tab konnte nicht wiederhergestellt werden: %@";
-"warning.tab_restore_stopped" = "aswas hat das Anlegen der Finder-Tabs abgebrochen, weil der Finder nicht im Vordergrund war oder keinen neuen Tab bestätigt hat. Kein vorhandener Tab wurde geändert, und kein anderes Programm hat Tastendrücke erhalten.";
+"warning.tab_restore_stopped" = "Fensterbank hat das Anlegen der Finder-Tabs abgebrochen, weil der Finder nicht im Vordergrund war oder keinen neuen Tab bestätigt hat. Kein vorhandener Tab wurde geändert, und kein anderes Programm hat Tastendrücke erhalten.";
 "warning.tab_selection" = "Die Finder-Tabs wurden wiederhergestellt, aber der zuvor ausgewählte Tab ließ sich nicht auswählen.";
 "warning.restore_permission" = "Zum Wiederherstellen dieses Arbeitsbereichs ist die Finder-Automation erforderlich.";
 "warning.close_failed" = "Ein gesichertes Finder-Fenster konnte nicht geschlossen werden.";
 "warning.path_skipped" = "Ein gesicherter Ordner ist nicht verfügbar und wurde übersprungen.";
 "warning.display_fallback" = "Der ursprüngliche Bildschirm ist nicht verfügbar; ein Fenster wurde auf den aktuellen Hauptbildschirm verschoben.";
 "warning.display_missing" = "Bildschirminformationen sind nicht verfügbar; der Finder wählt die Fensterposition.";
+
+/* Fensterbank: Finder-Knopf und Über-Fenster */
+"menu.about" = "Über Fensterbank";
+"menu.enable_finder_button" = "Finder-Knopf einschalten …";
+"about.credits" = "Fensterbank beruht auf aswas von x1phyr, veröffentlicht unter der MIT-Lizenz. Erfassung, Wiederherstellung und Bildschirm-Platzierung stammen von dort – danke!";
+"finder_button.on" = "Finder-Knopf ist eingeschaltet";
+"finder_button.off" = "Finder-Knopf ist ausgeschaltet";
+"finder_button.description" = "Sichern und Wiederherstellen direkt in der Symbolleiste jedes Finder-Fensters.";
+"finder_button.enable" = "Einschalten …";
+"notice.workspace_missing_title" = "Arbeitsbereich nicht gefunden";
+"notice.workspace_missing_message" = "Dieser Arbeitsbereich wurde inzwischen gelöscht. Öffne das Menü des Finder-Knopfs erneut, es zeigt dann den aktuellen Stand.";

@@ -3,14 +3,15 @@
 import PackageDescription
 
 let package = Package(
-    name: "aswas",
+    name: "Fensterbank",
     defaultLocalization: "en",
     platforms: [
         .macOS(.v14)
     ],
     products: [
         .library(name: "AswasCore", targets: ["AswasCore"]),
-        .executable(name: "aswas", targets: ["AswasApp"]),
+        .library(name: "FensterbankShared", targets: ["FensterbankShared"]),
+        .executable(name: "Fensterbank", targets: ["AswasApp"]),
         .executable(name: "AswasFinderPoC", targets: ["AswasFinderPoC"])
     ],
     targets: [
@@ -23,9 +24,14 @@ let package = Package(
         .target(
             name: "AswasFinderPoCCore"
         ),
+        // Shared with the Finder extension, which Scripts/build-app.sh compiles with
+        // swiftc because SwiftPM cannot build an .appex.
+        .target(
+            name: "FensterbankShared"
+        ),
         .executableTarget(
             name: "AswasApp",
-            dependencies: ["AswasCore"]
+            dependencies: ["AswasCore", "FensterbankShared"]
         ),
         .executableTarget(
             name: "AswasFinderPoC",
@@ -37,6 +43,10 @@ let package = Package(
         .testTarget(
             name: "AswasFinderPoCCoreTests",
             dependencies: ["AswasFinderPoCCore"]
+        ),
+        .testTarget(
+            name: "FensterbankSharedTests",
+            dependencies: ["FensterbankShared"]
         ),
         .testTarget(
             name: "AswasCoreTests",

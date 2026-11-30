@@ -4,9 +4,12 @@ import SwiftUI
 @main
 struct AswasApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @State private var appState = AppState()
     @AppStorage(AswasLocalization.languageDefaultsKey)
     private var appLanguage = AswasLanguage.system.rawValue
+
+    private var appState: AppState {
+        appDelegate.appState
+    }
 
     var body: some Scene {
         MenuBarExtra {
@@ -17,7 +20,7 @@ struct AswasApp: App {
         }
         .menuBarExtraStyle(.menu)
 
-        Window("aswas", id: "main") {
+        Window(AppDelegate.mainWindowTitle, id: "main") {
             WorkspaceListView(appState: appState)
                 .id(appLanguage)
                 .frame(minWidth: 860, minHeight: 560)
@@ -42,20 +45,35 @@ struct AswasApp: App {
 private struct MenuBarStatusLabel: View {
     let appState: AppState
     @Environment(\.openWindow) private var openWindow
+    @AppStorage(AswasLocalization.languageDefaultsKey)
+    private var appLanguage = AswasLanguage.system.rawValue
 
     var body: some View {
-        Label("aswas", systemImage: "folder.badge.gearshape")
+        Label("Fensterbank", systemImage: "rectangle.stack")
             .task {
                 // The menu lists workspaces even when the main window never opens.
                 await appState.refresh()
-                guard AppDelegate.consumeInitialMainWindowRequest(),
-                      !AppDelegate.isMenuBarOnly else { return }
+                // Only now is it known whether the user or the Finder button started
+                // the app; only the user's own launch opens the main window.
+                while !AppDelegate.hasFinishedLaunching {
+                    try? await Task.sleep(for: .milliseconds(20))
+                }
+                let showAtLaunch = AppDelegate.consumeInitialMainWindowRequest()
+                    && AppDelegate.launchedByUser
+                    && !AppDelegate.isMenuBarOnly
+                if AppDelegate.consumeMainWindowRequest() || showAtLaunch {
+                    AppDelegate.prepareToShowMainWindow()
+                    openWindow(id: "main")
+                }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .aswasShowMainWindow)) { _ in
+                _ = AppDelegate.consumeMainWindowRequest()
                 AppDelegate.prepareToShowMainWindow()
                 openWindow(id: "main")
             }
-            .onReceive(NotificationCenter.default.publisher(for: .aswasShowMainWindow)) { _ in
-                AppDelegate.prepareToShowMainWindow()
-                openWindow(id: "main")
+            .onChange(of: appLanguage) { _, _ in
+                // The Finder button follows the language chosen here.
+                FinderButtonBridge.publish(appState.workspaces)
             }
     }
 }
