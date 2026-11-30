@@ -37,7 +37,7 @@ struct SettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            .padding(20)
+            .formStyle(.grouped)
             .tabItem { Label(L10n.text("settings.general"), systemImage: "gearshape") }
 
             Form {
@@ -77,7 +77,7 @@ struct SettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            .padding(20)
+            .formStyle(.grouped)
             .tabItem { Label(L10n.text("settings.permissions"), systemImage: "lock.shield") }
             .onReceive(NotificationCenter.default.publisher(
                 for: NSApplication.didBecomeActiveNotification
@@ -95,7 +95,7 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
                     .textSelection(.enabled)
             }
-            .padding(20)
+            .formStyle(.grouped)
             .tabItem { Label(L10n.text("settings.advanced"), systemImage: "wrench.and.screwdriver") }
         }
     }
