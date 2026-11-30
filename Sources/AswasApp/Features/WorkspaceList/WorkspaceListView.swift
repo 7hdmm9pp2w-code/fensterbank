@@ -58,13 +58,6 @@ struct WorkspaceListView: View {
         } message: {
             Text(promptMessage)
         }
-        .alert(item: $appState.notice) { notice in
-            Alert(
-                title: Text(notice.title),
-                message: Text(notice.message),
-                dismissButton: .default(Text(L10n.text("common.ok")))
-            )
-        }
         .confirmationDialog(
             L10n.text("replace.title"),
             isPresented: replaceBinding,
