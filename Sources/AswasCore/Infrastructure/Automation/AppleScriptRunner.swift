@@ -28,11 +28,29 @@ public actor AppleScriptRunner {
         try await loadAndExecute(named: name, handler: handler, arguments: arguments)
     }
 
+    /// Compiles a bundled script into the cache without running it.
+    func compileBundledScript(named name: String) async throws {
+        try await Self.prepareScript(at: try scriptURL(named: name))
+    }
+
+    @MainActor
+    private static func prepareScript(at url: URL) throws {
+        _ = try compiledScript(at: url)
+    }
+
     private func loadAndExecute(
         named name: String,
         handler: String?,
         arguments: [String]
     ) async throws -> String {
+        try await Self.execute(
+            scriptURL: try scriptURL(named: name),
+            handler: handler,
+            arguments: arguments
+        )
+    }
+
+    private func scriptURL(named name: String) throws -> URL {
         let scriptURL = Bundle.main.url(
             forResource: name,
             withExtension: "applescript",
@@ -44,30 +62,47 @@ public actor AppleScriptRunner {
         guard let scriptURL else {
             throw AppleScriptFailure(number: nil, message: "Missing script resource: \(name)")
         }
+        return scriptURL
+    }
 
+    /// Compiled scripts by resource URL. Reading and compiling a Finder script costs far
+    /// more than running it, and a tab restore runs several handlers per tab.
+    @MainActor
+    private static var compiledScripts: [URL: NSAppleScript] = [:]
+
+    @MainActor
+    private static func compiledScript(at url: URL) throws -> NSAppleScript {
+        if let script = compiledScripts[url] {
+            return script
+        }
         let source: String
         do {
-            source = try String(contentsOf: scriptURL, encoding: .utf8)
+            source = try String(contentsOf: url, encoding: .utf8)
         } catch {
             throw AppleScriptFailure(number: nil, message: error.localizedDescription)
         }
-
-        return try await Self.execute(
-            source: source,
-            handler: handler,
-            arguments: arguments
-        )
+        guard let script = NSAppleScript(source: source) else {
+            throw AppleScriptFailure(number: nil, message: "The script could not be compiled.")
+        }
+        var errorInfo: NSDictionary?
+        guard script.compileAndReturnError(&errorInfo) else {
+            throw AppleScriptFailure(
+                number: (errorInfo?[NSAppleScript.errorNumber] as? NSNumber)?.intValue,
+                message: (errorInfo?[NSAppleScript.errorMessage] as? String)
+                    ?? "The script could not be compiled."
+            )
+        }
+        compiledScripts[url] = script
+        return script
     }
 
     @MainActor
     private static func execute(
-        source: String,
+        scriptURL: URL,
         handler: String?,
         arguments: [String]
     ) throws -> String {
-        guard let script = NSAppleScript(source: source) else {
-            throw AppleScriptFailure(number: nil, message: "The script could not be compiled.")
-        }
+        let script = try compiledScript(at: scriptURL)
 
         var errorInfo: NSDictionary?
         let result: NSAppleEventDescriptor
