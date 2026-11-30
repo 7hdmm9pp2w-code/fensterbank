@@ -6,6 +6,7 @@
 "menu.workspaces" = "Workspaces";
 "menu.no_workspaces" = "No Workspaces Yet";
 "menu.save_current" = "Save Current Windows…";
+"menu.save_front" = "Save Front Window…";
 "menu.save_close" = "Save & Close…";
 "menu.open_app" = "Open aswas";
 "menu.settings" = "Settings…";
@@ -24,6 +25,8 @@
 
 "save.title" = "Save Current Windows";
 "save.message" = "Save the current readable Finder windows as a workspace.";
+"save.front_title" = "Save Front Window";
+"save.front_message" = "Save the frontmost Finder window and its tabs as a workspace. Other Finder windows stay open and are not saved.";
 "save.close_title" = "Save & Close";
 "save.close_message" = "Finder windows are closed only after the workspace is saved successfully.";
 "save.only_readable" = "Only readable Finder windows are saved.";
@@ -173,6 +176,7 @@
 "error.script_failed" = "Finder could not be read. Please try again.";
 "error.malformed_response" = "Finder returned window data in an unexpected format.";
 "error.operation_progress" = "Another Finder operation is already in progress.";
+"error.front_window_unavailable" = "The frontmost Finder window does not show a folder aswas can read. Bring the folder window to the front and save again. Nothing was saved or closed.";
 
 "warning.window_invalid_position" = "A Finder window had invalid position data and was skipped.";
 "warning.window_invalid_dimensions" = "A Finder window had invalid dimensions and was skipped.";

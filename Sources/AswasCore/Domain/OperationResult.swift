@@ -67,19 +67,80 @@ public struct FinderWindowReference: Codable, Equatable, Hashable, Sendable {
     }
 }
 
+/// Capture details of one physical Finder window, parallel to `FinderWorkspaceState.windows`.
+public struct FinderCapturedWindowGroup: Codable, Equatable, Sendable {
+    public var references: [FinderWindowReference]
+    public var isFrontmost: Bool
+    public var hasReliableTabOrder: Bool
+    /// Finder entries with this window's bounds that no Accessibility tab group
+    /// claimed. They are most likely tabs of this window that Accessibility missed.
+    public var hasUnclaimedSameBoundsEntries: Bool
+    /// Accessibility matched this window's tab strip entry by entry.
+    public var isConfirmedByAccessibility: Bool
+
+    public init(
+        references: [FinderWindowReference],
+        isFrontmost: Bool,
+        hasReliableTabOrder: Bool,
+        hasUnclaimedSameBoundsEntries: Bool = false,
+        isConfirmedByAccessibility: Bool = false
+    ) {
+        self.references = references
+        self.isFrontmost = isFrontmost
+        self.hasReliableTabOrder = hasReliableTabOrder
+        self.hasUnclaimedSameBoundsEntries = hasUnclaimedSameBoundsEntries
+        self.isConfirmedByAccessibility = isConfirmedByAccessibility
+    }
+}
+
 public struct FinderCaptureResult: Codable, Equatable, Sendable {
     public var state: FinderWorkspaceState
     public var managedWindows: [FinderWindowReference]
     public var warnings: [WorkspaceWarning]
+    public var windowGroups: [FinderCapturedWindowGroup]
 
     public init(
         state: FinderWorkspaceState,
         managedWindows: [FinderWindowReference],
-        warnings: [WorkspaceWarning]
+        warnings: [WorkspaceWarning],
+        windowGroups: [FinderCapturedWindowGroup] = []
     ) {
         self.state = state
         self.managedWindows = managedWindows
         self.warnings = warnings
+        self.windowGroups = windowGroups
+    }
+
+    /// The same capture reduced to Finder's frontmost window and its tabs. Other
+    /// windows are neither saved nor closed, and their warnings do not block a save.
+    public func limitedToFrontWindow() throws -> FinderCaptureResult {
+        guard windowGroups.count == state.windows.count,
+              let index = windowGroups.firstIndex(where: \.isFrontmost) else {
+            throw FinderIntegrationError.frontWindowUnavailable
+        }
+        let group = windowGroups[index]
+        var frontWarnings = warnings.filter {
+            $0.code != .tabsUnavailable && $0.code != .windowUnreadable
+        }
+        // Never save a tab group that may have lost tabs: in "all windows" mode the
+        // unclaimed entries block the save; here they would silently disappear.
+        // The front window is saved only when Accessibility confirmed its tab strip.
+        if !group.hasReliableTabOrder
+            || group.hasUnclaimedSameBoundsEntries
+            || !group.isConfirmedByAccessibility {
+            frontWarnings.append(
+                WorkspaceWarning(
+                    code: .tabsUnavailable,
+                    message: AswasLocalization.string("warning.tabs_unavailable_capture")
+                )
+            )
+        }
+        return FinderCaptureResult(
+            state: FinderWorkspaceState(windows: [state.windows[index]]),
+            managedWindows: group.references,
+            warnings: frontWarnings,
+            windowGroups: [group]
+        )
     }
 }
 

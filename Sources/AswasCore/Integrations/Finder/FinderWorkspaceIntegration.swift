@@ -22,6 +22,7 @@ public enum FinderIntegrationError: LocalizedError, Equatable, Sendable {
     case malformedResponse
     case noReadableWindows
     case operationInProgress
+    case frontWindowUnavailable
 
     public var errorDescription: String? {
         switch self {
@@ -41,6 +42,8 @@ public enum FinderIntegrationError: LocalizedError, Equatable, Sendable {
             return AswasLocalization.string("error.empty_workspace")
         case .operationInProgress:
             return AswasLocalization.string("error.operation_progress")
+        case .frontWindowUnavailable:
+            return AswasLocalization.string("error.front_window_unavailable")
         }
     }
 }

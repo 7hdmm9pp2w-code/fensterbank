@@ -65,6 +65,7 @@ enum FinderCapturePayloadMapper {
 
         var windows: [FinderWindowState] = []
         var references: [FinderWindowReference] = []
+        var windowGroups: [FinderCapturedWindowGroup] = []
         var warnings = payload.warnings.map {
             WorkspaceWarning(code: .windowUnreadable, message: $0.message)
         }
@@ -74,6 +75,11 @@ enum FinderCapturePayloadMapper {
             tabSnapshots: tabSnapshots
         )
         var groupsMissingTabMetadata = 0
+        let snapshotClaimedIDs = Set(
+            groupedCaptures
+                .filter { $0.snapshot != nil }
+                .flatMap { $0.windows.map(\.id) }
+        )
 
         for captureGroup in groupedCaptures {
             let rawGroup = captureGroup.windows
@@ -141,7 +147,25 @@ enum FinderCapturePayloadMapper {
                     viewMode: FinderViewMode(rawValue: rawWindow.viewMode) ?? .unknown
                 )
             )
-            references.append(contentsOf: rawGroup.map { FinderWindowReference(windowID: $0.id) })
+            let groupReferences = rawGroup.map { FinderWindowReference(windowID: $0.id) }
+            let groupIDs = Set(rawGroup.map(\.id))
+            let hasUnclaimedSameBoundsEntries = capturedTabs != nil && payload.windows.contains {
+                !groupIDs.contains($0.id)
+                    && !snapshotClaimedIDs.contains($0.id)
+                    && FinderCapturedWindowGrouper.haveMatchingBounds($0, rawWindow)
+            }
+            references.append(contentsOf: groupReferences)
+            windowGroups.append(
+                FinderCapturedWindowGroup(
+                    references: groupReferences,
+                    // Finder numbers its window entries front to back; entry 1 is the
+                    // visible tab of the frontmost window.
+                    isFrontmost: rawGroup.contains { $0.index == 1 },
+                    hasReliableTabOrder: hasReliableTabOrder,
+                    hasUnclaimedSameBoundsEntries: hasUnclaimedSameBoundsEntries,
+                    isConfirmedByAccessibility: capturedTabs != nil
+                )
+            )
         }
 
         guard !windows.isEmpty else {
@@ -168,7 +192,8 @@ enum FinderCapturePayloadMapper {
         return FinderCaptureResult(
             state: FinderWorkspaceState(windows: windows),
             managedWindows: references,
-            warnings: warnings
+            warnings: warnings,
+            windowGroups: windowGroups
         )
     }
 

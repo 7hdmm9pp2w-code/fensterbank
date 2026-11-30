@@ -13,9 +13,12 @@ public actor SaveAndCloseService {
         self.integration = integration
     }
 
-    public func createWorkspaceAndClose(named name: String) async throws -> SaveAndCloseResult {
+    public func createWorkspaceAndClose(
+        named name: String,
+        scope: WorkspaceCaptureScope = .allWindows
+    ) async throws -> SaveAndCloseResult {
         try await perform {
-            try await self.captureService.createWorkspace(named: name)
+            try await self.captureService.createWorkspace(named: name, scope: scope)
         }
     }
 

@@ -12,15 +12,19 @@ public actor WorkspaceCaptureService {
         self.repository = repository
     }
 
-    public func createWorkspace(named name: String) async throws -> WorkspaceCaptureResult {
-        let capture = try await integration.captureCurrentState()
+    public func createWorkspace(
+        named name: String,
+        scope: WorkspaceCaptureScope = .allWindows
+    ) async throws -> WorkspaceCaptureResult {
+        let capture = try await capture(scope)
         try requireReliableTabOrder(capture)
         let now = Date()
         let workspace = WorkspaceSnapshot(
             name: name.trimmingCharacters(in: .whitespacesAndNewlines),
             createdAt: now,
             updatedAt: now,
-            finder: capture.state
+            finder: capture.state,
+            captureScope: scope == .allWindows ? nil : scope
         )
         try WorkspaceValidator.validate(workspace)
         try await repository.save(workspace)
@@ -35,7 +39,7 @@ public actor WorkspaceCaptureService {
 
     public func updateWorkspace(id: UUID) async throws -> WorkspaceCaptureResult {
         let existing = try await repository.load(id: id)
-        let capture = try await integration.captureCurrentState()
+        let capture = try await capture(existing.captureScope ?? .allWindows)
         try requireReliableTabOrder(capture)
         var updated = existing
         updated.finder = capture.state
@@ -49,6 +53,14 @@ public actor WorkspaceCaptureService {
             managedWindows: capture.managedWindows,
             warnings: capture.warnings
         )
+    }
+
+    private func capture(_ scope: WorkspaceCaptureScope) async throws -> FinderCaptureResult {
+        let capture = try await integration.captureCurrentState()
+        switch scope {
+        case .allWindows: return capture
+        case .frontWindow: return try capture.limitedToFrontWindow()
+        }
     }
 
     private func requireReliableTabOrder(_ capture: FinderCaptureResult) throws {

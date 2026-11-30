@@ -6,6 +6,7 @@
 "menu.workspaces" = "工作区";
 "menu.no_workspaces" = "还没有工作区";
 "menu.save_current" = "保存当前窗口…";
+"menu.save_front" = "保存最前面的窗口…";
 "menu.save_close" = "保存并关闭…";
 "menu.open_app" = "打开 aswas";
 "menu.settings" = "设置…";
@@ -24,6 +25,8 @@
 
 "save.title" = "保存当前窗口";
 "save.message" = "将当前可读取的 Finder 窗口保存为工作区。";
+"save.front_title" = "保存最前面的窗口";
+"save.front_message" = "将最前面的 Finder 窗口及其标签页保存为工作区。其他 Finder 窗口保持打开，不会被保存。";
 "save.close_title" = "保存并关闭";
 "save.close_message" = "仅在工作区保存成功后关闭 Finder 窗口。";
 "save.only_readable" = "只会保存可读取的 Finder 窗口。";
@@ -173,6 +176,7 @@
 "error.script_failed" = "无法读取 Finder，请重试。";
 "error.malformed_response" = "Finder 返回了无法识别的窗口数据。";
 "error.operation_progress" = "另一个 Finder 操作正在进行。";
+"error.front_window_unavailable" = "最前面的 Finder 窗口未显示 aswas 可读取的文件夹。请将该文件夹窗口置于最前面后再保存。未保存或关闭任何内容。";
 
 "warning.window_invalid_position" = "某个 Finder 窗口的位置数据无效，已跳过。";
 "warning.window_invalid_dimensions" = "某个 Finder 窗口的尺寸无效，已跳过。";

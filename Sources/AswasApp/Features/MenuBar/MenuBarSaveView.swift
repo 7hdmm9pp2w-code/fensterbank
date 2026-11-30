@@ -40,13 +40,9 @@ struct MenuBarSaveView: View {
     private var promptView: some View {
         Group {
             VStack(alignment: .leading, spacing: 6) {
-                Text(request?.closeAfterSave == true
-                    ? L10n.text("save.close_title")
-                    : L10n.text("save.title"))
+                Text(promptTitle)
                     .font(.title3.bold())
-                Text(request?.closeAfterSave == true
-                    ? L10n.text("save.close_message")
-                    : L10n.text("save.message"))
+                Text(promptMessage)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
@@ -94,6 +90,20 @@ struct MenuBarSaveView: View {
         }
     }
 
+    private var promptTitle: String {
+        if request?.closeAfterSave == true { return L10n.text("save.close_title") }
+        return request?.scope == .frontWindow
+            ? L10n.text("save.front_title")
+            : L10n.text("save.title")
+    }
+
+    private var promptMessage: String {
+        if request?.closeAfterSave == true { return L10n.text("save.close_message") }
+        return request?.scope == .frontWindow
+            ? L10n.text("save.front_message")
+            : L10n.text("save.message")
+    }
+
     private var actionTitle: String {
         request?.closeAfterSave == true
             ? L10n.text("save.close_title")
@@ -111,7 +121,8 @@ struct MenuBarSaveView: View {
         Task {
             await appState.saveWorkspace(
                 named: workspaceName,
-                closeAfterSave: request.closeAfterSave
+                closeAfterSave: request.closeAfterSave,
+                scope: request.scope
             )
             resultNotice = appState.notice
             appState.notice = nil

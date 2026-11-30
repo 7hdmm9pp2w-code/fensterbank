@@ -36,6 +36,10 @@ struct MenuBarContent: View {
             presentSave(closeAfterSave: false)
         }
         .disabled(appState.isOperating)
+        Button(L10n.text("menu.save_front")) {
+            presentSave(closeAfterSave: false, scope: .frontWindow)
+        }
+        .disabled(appState.isOperating)
         Button(L10n.text("menu.save_close")) {
             presentSave(closeAfterSave: true)
         }
@@ -53,10 +57,14 @@ struct MenuBarContent: View {
         Button(L10n.text("menu.quit")) { NSApp.terminate(nil) }
     }
 
-    private func presentSave(closeAfterSave: Bool) {
+    private func presentSave(
+        closeAfterSave: Bool,
+        scope: WorkspaceCaptureScope = .allWindows
+    ) {
         appState.notice = nil
         appState.pendingMenuSave = PendingMenuSave(
             closeAfterSave: closeAfterSave,
+            scope: scope,
             suggestedName: suggestedName()
         )
         NSApp.activate(ignoringOtherApps: true)
