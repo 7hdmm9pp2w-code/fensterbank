@@ -83,6 +83,17 @@ public actor FinderAppleScriptIntegration: FinderWorkspaceIntegration {
         }
         let clock = ContinuousClock()
         let start = clock.now
+
+        // Fast path: when Accessibility already matches the front window's tab strip
+        // entry by entry, nothing needs to be clicked. Selecting tabs costs Finder a
+        // few hundred milliseconds per tab, so it is only the fallback.
+        if let matched = try? await captureCurrentState().limitedToFrontWindow(),
+           !matched.warnings.contains(where: { $0.code == .tabsUnavailable }) {
+            let elapsed = Int(((clock.now - start) / .milliseconds(1)).rounded())
+            AswasLog.capture.info("Matched the front window's tabs without selecting them in \(elapsed) ms")
+            return matched
+        }
+
         let capturer = FinderFrontWindowCapturer(
             scripting: FinderAppleScriptFrontWindowScripting(scriptRunner: scriptRunner),
             ui: tabController
