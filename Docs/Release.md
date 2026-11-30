@@ -1,4 +1,4 @@
-# Release and Notarization
+# Release
 
 ## Local app bundle
 
@@ -6,46 +6,58 @@
 ./Scripts/build-app.sh
 ```
 
-The default build is ad-hoc signed with Hardened Runtime for local testing. Output:
+Output: `build/Release/Fensterbank.app` with the Finder extension in
+`Contents/PlugIns/FensterbankFinderSync.appex`. The script signs with the first
+installed code-signing certificate, or with `FENSTERBANK_SIGNING_IDENTITY`. The App
+Group the app and the extension share starts with the signing team
+(`FENSTERBANK_TEAM_ID` overrides it), so both bundles must be signed by the same team.
 
-```text
-build/Release/aswas.app
-```
+The extension is signed first, with its sandbox entitlements, and the app around it
+afterwards. Never use `codesign --deep` to sign: it would give the extension the app's
+entitlements.
 
-## Developer ID build
-
-Set the exact Developer ID Application identity in the environment:
-
-```sh
-ASWAS_SIGNING_IDENTITY="Developer ID Application: Example (TEAMID)" \
-  ./Scripts/build-app.sh
-```
-
-Verify before submission:
+## Release package
 
 ```sh
-codesign --verify --deep --strict --verbose=2 build/Release/aswas.app
-codesign --display --verbose=4 build/Release/aswas.app
-spctl --assess --type execute --verbose=4 build/Release/aswas.app
+./Scripts/package-release.sh
 ```
 
-## Notarization
+Builds a universal app (Apple silicon and Intel) into `build/Package/`, checks both
+binaries for both architectures and writes `Fensterbank-<version>.zip` with its SHA-256.
 
-Create a zip that preserves the bundle, submit it, and staple the accepted ticket:
+Publish it as a GitHub release:
 
 ```sh
-ditto -c -k --keepParent build/Release/aswas.app build/Release/aswas.zip
-xcrun notarytool submit build/Release/aswas.zip --keychain-profile ASWAS_NOTARY --wait
-xcrun stapler staple build/Release/aswas.app
-xcrun stapler validate build/Release/aswas.app
+gh release create v<version> build/Package/Fensterbank-<version>.zip \
+  build/Package/Fensterbank-<version>.zip.sha256 \
+  --repo 7hdmm9pp2w-code/fensterbank --title "Fensterbank <version>" --notes-file <notes>
 ```
 
-The `ASWAS_NOTARY` keychain profile must be created locally with Apple's `notarytool`
-credentials. Credentials are never stored in this repository.
+## Developer ID and notarization
+
+Releases are not notarized yet. With a Developer ID Application certificate:
+
+```sh
+FENSTERBANK_SIGNING_IDENTITY="Developer ID Application: Example (TEAMID)" \
+  ./Scripts/package-release.sh
+xcrun notarytool submit build/Package/Fensterbank-<version>.zip \
+  --keychain-profile FENSTERBANK_NOTARY --wait
+xcrun stapler staple build/Package/Fensterbank.app
+ditto -c -k --sequesterRsrc --keepParent build/Package/Fensterbank.app \
+  build/Package/Fensterbank-<version>.zip
+```
+
+The build script uses `--timestamp=none`; notarization requires a secure timestamp, so
+switch it to `--timestamp` for that build. The `FENSTERBANK_NOTARY` keychain profile is
+created locally with `notarytool store-credentials`. Credentials are never stored in this
+repository.
 
 ## Release checklist
 
 - Run `swift test`.
+- Install the packaged app on a clean account, switch on the Finder extension and add the button to the toolbar.
+- From the Finder button: save the front window, restore it, delete it after confirmation.
+- Verify the extension menu follows the language chosen in the app.
 - Run the Finder manual test plan on macOS 14 and the current macOS release.
 - Verify first-run Automation consent from the signed app bundle.
 - Verify permission denial, later grant, and revocation.

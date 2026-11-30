@@ -1,0 +1,6 @@
+"toolbar.tooltip" = "Save and restore Finder windows with their tabs";
+"menu.save_window" = "Save This Window";
+"menu.restore_header" = "Restore";
+"menu.no_workspaces" = "No workspaces yet";
+"menu.delete" = "Delete Workspace";
+"menu.open_app" = "Open Fensterbank…";

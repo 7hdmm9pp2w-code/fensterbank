@@ -1,7 +1,7 @@
 import OSLog
 
 public enum AswasLog {
-    private static let subsystem = "io.github.x1phyr.aswas"
+    private static let subsystem = "io.github.7hdmm9pp2w-code.fensterbank"
 
     public static let app = Logger(subsystem: subsystem, category: "app")
     public static let workspace = Logger(subsystem: subsystem, category: "workspace")

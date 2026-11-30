@@ -28,7 +28,8 @@ public actor JSONWorkspaceRepository: WorkspaceRepository {
     }
 
     public static func defaultRootDirectory(
-        fileManager: FileManager = .default
+        fileManager: FileManager = .default,
+        folderName: String = "aswas"
     ) throws -> URL {
         let applicationSupport = try fileManager.url(
             for: .applicationSupportDirectory,
@@ -36,7 +37,7 @@ public actor JSONWorkspaceRepository: WorkspaceRepository {
             appropriateFor: nil,
             create: true
         )
-        return applicationSupport.appendingPathComponent("aswas", isDirectory: true)
+        return applicationSupport.appendingPathComponent(folderName, isDirectory: true)
     }
 
     public func list() async throws -> [WorkspaceSnapshot] {

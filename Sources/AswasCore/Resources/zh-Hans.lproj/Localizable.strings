@@ -10,9 +10,9 @@
 "menu.save_front" = "保存最前面的窗口";
 "menu.save_close" = "保存并关闭…";
 "menu.delete_workspace" = "删除工作区";
-"menu.open_app" = "打开 aswas";
+"menu.open_app" = "打开 Fensterbank";
 "menu.settings" = "设置…";
-"menu.quit" = "退出 aswas";
+"menu.quit" = "退出 Fensterbank";
 
 "common.cancel" = "取消";
 "common.save" = "保存";
@@ -101,7 +101,7 @@
 
 "replace.title" = "替换当前 Finder 窗口？";
 "replace.confirm" = "关闭当前窗口并恢复";
-"replace.preview" = "aswas 将关闭 %d 个可读取的 Finder 窗口，然后恢复 %@：\n%@%@";
+"replace.preview" = "Fensterbank 将关闭 %d 个可读取的 Finder 窗口，然后恢复 %@：\n%@%@";
 "replace.more" = "\n……以及另外 %d 个";
 
 "notice.window_opened_title" = "窗口已打开";
@@ -113,7 +113,7 @@
 "settings.language" = "语言";
 "settings.launch_login" = "登录时启动";
 "settings.menu_bar_only" = "仅使用菜单栏";
-"settings.menu_bar_only_explanation" = "aswas 启动时不打开窗口，也不显示程序坞图标。结果会在菜单栏下方短暂显示；出现问题时会等待确认。如需完整窗口，请在菜单中选择“打开 aswas”。";
+"settings.menu_bar_only_explanation" = "Fensterbank 启动时不打开窗口，也不显示程序坞图标。结果会在菜单栏下方短暂显示；出现问题时会等待确认。如需完整窗口，请在菜单中选择“打开 Fensterbank”。";
 "settings.default_restore" = "默认恢复模式";
 "settings.restore_open" = "追加";
 "settings.restore_replace" = "替换";
@@ -125,8 +125,8 @@
 "settings.request_accessibility" = "请求辅助功能权限";
 "settings.open_accessibility_settings" = "打开系统设置";
 "settings.check_again" = "重新检查";
-"settings.accessibility_explanation" = "辅助功能权限用于完整保存和恢复 Finder 标签页。未授权时，aswas 仍会保存每个窗口当前活动的文件夹。";
-"settings.accessibility_waiting_explanation" = "请先完成 macOS 系统授权提示；返回 aswas 后会自动重新检查，不会再用应用弹窗覆盖系统提示。";
+"settings.accessibility_explanation" = "辅助功能权限用于完整保存和恢复 Finder 标签页。未授权时，Fensterbank 仍会保存每个窗口当前活动的文件夹。";
+"settings.accessibility_waiting_explanation" = "请先完成 macOS 系统授权提示；返回 Fensterbank 后会自动重新检查，不会再用应用弹窗覆盖系统提示。";
 "settings.open_data" = "打开工作区数据文件夹";
 "status.granted" = "已授权";
 "status.not_requested" = "尚未请求";
@@ -138,11 +138,11 @@
 "status.required" = "需要";
 
 "notice.permission_title" = "需要 Finder 权限";
-"notice.permission_message" = "请在“系统设置 › 隐私与安全性 › 自动化”中允许 aswas 控制 Finder，然后选择“重新检查”。";
+"notice.permission_message" = "请在“系统设置 › 隐私与安全性 › 自动化”中允许 Fensterbank 控制 Finder，然后选择“重新检查”。";
 "notice.accessibility_title" = "需要辅助功能权限";
-"notice.accessibility_message" = "请在“系统设置 › 隐私与安全性 › 辅助功能”中启用 aswas，然后选择“重新检查”。未授权时仍可使用窗口级保存。";
+"notice.accessibility_message" = "请在“系统设置 › 隐私与安全性 › 辅助功能”中启用 Fensterbank，然后选择“重新检查”。未授权时仍可使用窗口级保存。";
 "notice.accessibility_restore_title" = "恢复标签页需要辅助功能权限";
-"notice.accessibility_restore_message" = "本工作区包含多个 Finder 标签页。请在“系统设置 › 隐私与安全性 › 辅助功能”中启用 aswas，然后重新点击恢复。当前未执行恢复，现有 Finder 窗口不会改变。";
+"notice.accessibility_restore_message" = "本工作区包含多个 Finder 标签页。请在“系统设置 › 隐私与安全性 › 辅助功能”中启用 Fensterbank，然后重新点击恢复。当前未执行恢复，现有 Finder 窗口不会改变。";
 "notice.saved_close_title" = "%@ 已保存并关闭";
 "notice.saved_close_message" = "已保存 %d 个窗口，关闭 %d 个。%@";
 "notice.saved_title" = "%@ 已保存";
@@ -156,14 +156,14 @@
 "notice.deleted_title" = "%@ 已删除";
 "notice.operation_title" = "操作正在进行";
 "notice.operation_message" = "请等待当前 Finder 操作完成。";
-"notice.error_title" = "aswas 无法完成操作";
+"notice.error_title" = "Fensterbank 无法完成操作";
 "notice.unknown_error" = "发生了意外错误，请重试。";
 
 "error.schema_unsupported" = "不支持工作区 Schema 版本 %d。";
 "error.empty_name" = "工作区名称不能为空。";
 "error.empty_workspace" = "没有找到可读取的 Finder 窗口。";
 "error.accessibility_required" = "恢复多个 Finder 标签页需要辅助功能权限。当前未执行恢复。";
-"error.tab_order_unavailable" = "检测到多标签页 Finder 窗口，但无法可靠读取其标签页顺序。未保存、覆盖或关闭任何内容。请在每个有多个标签页的 Finder 窗口中依次点击一遍所有标签页（Finder 会更新其位置），然后重新保存。如仍无效，请确认 aswas 已获得辅助功能权限。";
+"error.tab_order_unavailable" = "检测到多标签页 Finder 窗口，但无法可靠读取其标签页顺序。未保存、覆盖或关闭任何内容。请在每个有多个标签页的 Finder 窗口中依次点击一遍所有标签页（Finder 会更新其位置），然后重新保存。如仍无效，请确认 Fensterbank 已获得辅助功能权限。";
 "error.empty_window" = "某个 Finder 窗口没有可恢复的文件夹。";
 "error.invalid_tab_index" = "某个 Finder 窗口的选中标签索引无效（%d）。";
 "error.non_absolute_path" = "保存的文件夹路径不是绝对路径：%@";
@@ -181,11 +181,11 @@
 "error.script_failed" = "无法读取 Finder，请重试。";
 "error.malformed_response" = "Finder 返回了无法识别的窗口数据。";
 "error.operation_progress" = "另一个 Finder 操作正在进行。";
-"error.front_window_unavailable" = "最前面的 Finder 窗口未显示 aswas 可读取的文件夹。请将该文件夹窗口置于最前面后再保存。未保存或关闭任何内容。";
+"error.front_window_unavailable" = "最前面的 Finder 窗口未显示 Fensterbank 可读取的文件夹。请将该文件夹窗口置于最前面后再保存。未保存或关闭任何内容。";
 
 "warning.window_invalid_position" = "某个 Finder 窗口的位置数据无效，已跳过。";
 "warning.window_invalid_dimensions" = "某个 Finder 窗口的尺寸无效，已跳过。";
-"warning.tabs_unavailable_capture" = "Finder 标签文件夹已按窗口分组，但无法确认标签顺序或当前选中项。请授予辅助功能权限并重新启动 aswas，以获得完整还原。";
+"warning.tabs_unavailable_capture" = "Finder 标签文件夹已按窗口分组，但无法确认标签顺序或当前选中项。请授予辅助功能权限并重新启动 Fensterbank，以获得完整还原。";
 "warning.display_capture" = "无法读取显示器信息；窗口位置已保存，但没有显示器匹配数据。";
 "warning.window_no_folder" = "某个已保存的 Finder 窗口没有可恢复文件夹。";
 "warning.window_create" = "无法创建某个 Finder 窗口。";
@@ -193,10 +193,21 @@
 "warning.view_restore" = "某个 Finder 窗口已打开，但无法恢复保存的显示模式。";
 "warning.extra_tabs" = "公开 API 无法恢复另外 %d 个 Finder 标签页。";
 "warning.tab_create" = "无法恢复某个 Finder 标签页：%@";
-"warning.tab_restore_stopped" = "由于 Finder 不在前台或未确认新标签页，aswas 已停止添加标签页。现有标签页未被更改，也没有向其他应用发送按键。";
+"warning.tab_restore_stopped" = "由于 Finder 不在前台或未确认新标签页，Fensterbank 已停止添加标签页。现有标签页未被更改，也没有向其他应用发送按键。";
 "warning.tab_selection" = "Finder 标签页已恢复，但无法切换到之前选中的标签页。";
 "warning.restore_permission" = "恢复工作区需要 Finder 自动化权限。";
 "warning.close_failed" = "无法关闭某个已保存的 Finder 窗口。";
 "warning.path_skipped" = "某个保存的文件夹不可用，已跳过。";
 "warning.display_fallback" = "原显示器不可用；某个窗口已移动到当前主显示器。";
 "warning.display_missing" = "显示器信息不可用；窗口位置将由 Finder 决定。";
+
+/* Fensterbank：访达按钮与“关于”面板 */
+"menu.about" = "关于 Fensterbank";
+"menu.enable_finder_button" = "启用访达按钮…";
+"about.credits" = "Fensterbank 基于 x1phyr 的 aswas，采用 MIT 许可证发布。捕获、恢复和显示器摆放均来自 aswas——谢谢！";
+"finder_button.on" = "访达按钮已启用";
+"finder_button.off" = "访达按钮未启用";
+"finder_button.description" = "直接在每个访达窗口的工具栏中保存和恢复。";
+"finder_button.enable" = "启用…";
+"notice.workspace_missing_title" = "找不到工作区";
+"notice.workspace_missing_message" = "此工作区已被删除。请重新打开访达按钮的菜单以查看最新列表。";

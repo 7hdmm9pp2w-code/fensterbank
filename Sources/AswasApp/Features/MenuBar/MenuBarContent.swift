@@ -58,6 +58,11 @@ struct MenuBarContent: View {
         }
 
         Divider()
+        if !appState.isFinderButtonEnabled {
+            Button(L10n.text("menu.enable_finder_button")) {
+                appState.showFinderButtonSettings()
+            }
+        }
         Button(L10n.text("menu.open_app")) {
             AppDelegate.prepareToShowMainWindow()
             openWindow(id: "main")
@@ -66,6 +71,7 @@ struct MenuBarContent: View {
             NSApp.activate(ignoringOtherApps: true)
             openSettings()
         }
+        Button(L10n.text("menu.about")) { AboutPanel.show() }
         Button(L10n.text("menu.quit")) { NSApp.terminate(nil) }
     }
 

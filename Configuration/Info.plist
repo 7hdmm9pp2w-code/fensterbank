@@ -11,27 +11,46 @@
         <string>de</string>
     </array>
     <key>CFBundleExecutable</key>
-    <string>aswas</string>
+    <string>Fensterbank</string>
     <key>CFBundleIdentifier</key>
-    <string>io.github.x1phyr.aswas</string>
+    <string>io.github.7hdmm9pp2w-code.fensterbank</string>
     <key>CFBundleIconName</key>
     <string>AppIcon</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>aswas</string>
+    <string>Fensterbank</string>
+    <key>CFBundleDisplayName</key>
+    <string>Fensterbank</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
     <string>0.1.0</string>
     <key>CFBundleVersion</key>
     <string>1</string>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>io.github.7hdmm9pp2w-code.fensterbank</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>fensterbank</string>
+            </array>
+        </dict>
+    </array>
+    <key>FensterbankAppGroup</key>
+    <string></string>
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.productivity</string>
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
+    <key>LSUIElement</key>
+    <true/>
     <key>NSAppleEventsUsageDescription</key>
-    <string>aswas needs permission to read and restore your Finder windows.</string>
+    <string>Fensterbank needs permission to read and restore your Finder windows.</string>
     <key>NSHumanReadableCopyright</key>
-    <string>Copyright © 2026 aswas contributors.</string>
+    <string>Copyright © 2026 Fensterbank contributors. Based on aswas by x1phyr (MIT) – thank you.</string>
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
 </dict>

@@ -6,7 +6,7 @@ public enum AswasLanguage: String, CaseIterable, Codable, Sendable {
     case simplifiedChinese
     case german
 
-    var localizationCode: String? {
+    public var localizationCode: String? {
         switch self {
         case .system: nil
         case .english: "en"

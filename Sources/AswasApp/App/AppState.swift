@@ -1,5 +1,6 @@
 import AppKit
 import AswasCore
+import FensterbankShared
 import Foundation
 import Observation
 import ServiceManagement
@@ -35,6 +36,8 @@ final class AppState {
     var pendingMenuSave: PendingMenuSave?
     var pendingReplace: PendingReplace?
     var pendingDelete: WorkspaceSnapshot?
+    /// Whether the Finder extension is switched on in System Settings.
+    var isFinderButtonEnabled = true
     var capabilities = FinderCapabilities(
         automationPermission: .notDetermined,
         accessibilityPermission: .required,
@@ -52,9 +55,10 @@ final class AppState {
     @ObservationIgnored let workspaceDataDirectory: URL
 
     init() {
-        let rootDirectory = (try? JSONWorkspaceRepository.defaultRootDirectory())
+        let rootDirectory = (try? JSONWorkspaceRepository.defaultRootDirectory(folderName: "Fensterbank"))
             ?? FileManager.default.homeDirectoryForCurrentUser
-                .appendingPathComponent("Library/Application Support/aswas", isDirectory: true)
+                .appendingPathComponent("Library/Application Support/Fensterbank", isDirectory: true)
+        FinderButtonBridge.adoptAswasWorkspacesIfNeeded(into: rootDirectory)
         let repository = JSONWorkspaceRepository(rootDirectory: rootDirectory)
         let integration = FinderAppleScriptIntegration()
         let captureService = WorkspaceCaptureService(
@@ -79,10 +83,57 @@ final class AppState {
     func refresh() async {
         do {
             workspaces = try await libraryService.list()
+            FinderButtonBridge.publish(workspaces)
             capabilities = await integration.checkCapabilities()
         } catch {
             showError(error)
         }
+        isFinderButtonEnabled = FinderButtonBridge.isEnabled
+    }
+
+    /// Carries out what the Finder button asked for. The extension only knows names
+    /// and IDs; everything that touches Finder happens here, as from the menu bar.
+    func handle(_ command: FinderButtonCommand) async {
+        switch command {
+        case .saveFrontWindow:
+            await saveFrontWindow()
+        case .restore(let id):
+            guard let workspace = await workspace(withID: id) else { return }
+            let mode = UserDefaults.standard.string(forKey: "defaultRestoreMode")
+                .flatMap(RestoreMode.init(rawValue:)) ?? .open
+            await requestRestore(workspace, mode: mode)
+        case .delete(let id):
+            guard let workspace = await workspace(withID: id) else { return }
+            await confirmDelete(workspace)
+        case .openApp:
+            AppDelegate.requestMainWindow()
+        }
+    }
+
+    func showFinderButtonSettings() {
+        FinderButtonBridge.showExtensionSettings()
+    }
+
+    func refreshFinderButtonState() {
+        isFinderButtonEnabled = FinderButtonBridge.isEnabled
+    }
+
+    /// The workspace the Finder button meant. A freshly launched app has not read its
+    /// library yet, and a menu opened before a change may name one that is gone.
+    private func workspace(withID id: UUID) async -> WorkspaceSnapshot? {
+        if let workspace = workspaces.first(where: { $0.id == id }) {
+            return workspace
+        }
+        await refreshAfterOperation()
+        if let workspace = workspaces.first(where: { $0.id == id }) {
+            return workspace
+        }
+        present(UserFacingNotice(
+            title: L10n.text("notice.workspace_missing_title"),
+            message: L10n.text("notice.workspace_missing_message"),
+            isProblem: true
+        ))
+        return nil
     }
 
     func requestAutomationPermission() async {
@@ -108,6 +159,7 @@ final class AppState {
     }
 
     func recheckPermissions() async {
+        isFinderButtonEnabled = FinderButtonBridge.isEnabled
         capabilities = await integration.checkCapabilities()
         isAwaitingAccessibilityPermission = false
     }
@@ -440,6 +492,7 @@ final class AppState {
     private func refreshAfterOperation() async {
         do {
             workspaces = try await libraryService.list()
+            FinderButtonBridge.publish(workspaces)
         } catch {
             showError(error)
         }
