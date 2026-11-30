@@ -1,6 +1,7 @@
 "language.system" = "Follow System";
 "language.english" = "English";
 "language.simplified_chinese" = "Simplified Chinese";
+"language.german" = "German";
 
 "menu.restore_last" = "Restore Last Workspace";
 "menu.workspaces" = "Workspaces";

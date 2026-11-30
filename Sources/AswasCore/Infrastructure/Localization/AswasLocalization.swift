@@ -4,12 +4,14 @@ public enum AswasLanguage: String, CaseIterable, Codable, Sendable {
     case system
     case english
     case simplifiedChinese
+    case german
 
     var localizationCode: String? {
         switch self {
         case .system: nil
         case .english: "en"
         case .simplifiedChinese: "zh-Hans"
+        case .german: "de"
         }
     }
 
@@ -18,6 +20,7 @@ public enum AswasLanguage: String, CaseIterable, Codable, Sendable {
         case .system: .current
         case .english: Locale(identifier: "en")
         case .simplifiedChinese: Locale(identifier: "zh-Hans")
+        case .german: Locale(identifier: "de")
         }
     }
 }
@@ -74,7 +77,7 @@ public enum AswasLocalization {
         return base
     }
 
-    private static var resourcesBundle: Bundle {
+    static var resourcesBundle: Bundle {
         // A packaged app copies localizations directly into Contents/Resources.
         // SwiftPM development builds keep them in the AswasCore resource bundle.
         if Bundle.main.bundleURL.pathExtension == "app" {

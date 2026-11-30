@@ -28,7 +28,7 @@ cp "${PROJECT_DIR}/Configuration/Info.plist" "${STAGED_APP}/Contents/Info.plist"
 printf 'APPL????' > "${STAGED_APP}/Contents/PkgInfo"
 cp "${PROJECT_DIR}/Sources/AswasCore/Resources/Scripts/"*.applescript \
     "${STAGED_APP}/Contents/Resources/Scripts/"
-for localization in en zh-Hans; do
+for localization in en zh-Hans de; do
     cp -R "${PROJECT_DIR}/Sources/AswasCore/Resources/${localization}.lproj" \
         "${STAGED_APP}/Contents/Resources/"
 done

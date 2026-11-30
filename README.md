@@ -42,7 +42,7 @@ Finder windows are part of your working memory: the project folder, references, 
 - Permission-gated Finder tab capture, ordering, selection, and restore
 - **Save Front Window** from the menu bar keeps just the frontmost Finder window and its tabs; other windows are neither saved nor closed, and updates keep that scope
 - Finder list, icon, column, and gallery view restoration where supported
-- English, Simplified Chinese, and **Follow System** language modes
+- English, Simplified Chinese, German, and **Follow System** language modes
 - Finder Automation permission guidance built into Settings
 - Optional Launch at Login through Apple's `SMAppService`
 - Atomic local JSON storage with backups and damaged-file isolation
