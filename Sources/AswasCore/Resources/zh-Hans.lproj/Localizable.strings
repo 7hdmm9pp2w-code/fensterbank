@@ -7,7 +7,7 @@
 "menu.workspaces" = "工作区";
 "menu.no_workspaces" = "还没有工作区";
 "menu.save_current" = "保存当前窗口…";
-"menu.save_front" = "保存最前面的窗口…";
+"menu.save_front" = "保存最前面的窗口";
 "menu.save_close" = "保存并关闭…";
 "menu.delete_workspace" = "删除工作区";
 "menu.open_app" = "打开 aswas";
