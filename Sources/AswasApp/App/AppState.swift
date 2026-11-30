@@ -18,6 +18,7 @@ struct PendingReplace: Equatable {
 struct PendingMenuSave: Equatable {
     let id = UUID()
     var closeAfterSave: Bool
+    var scope: WorkspaceCaptureScope = .allWindows
     var suggestedName: String
 }
 
@@ -114,12 +115,19 @@ final class AppState {
         NSWorkspace.shared.open(url)
     }
 
-    func saveWorkspace(named name: String, closeAfterSave: Bool) async {
+    func saveWorkspace(
+        named name: String,
+        closeAfterSave: Bool,
+        scope: WorkspaceCaptureScope = .allWindows
+    ) async {
         guard beginOperation() else { return }
         defer { endOperation() }
         do {
             if closeAfterSave {
-                let result = try await saveAndCloseService.createWorkspaceAndClose(named: name)
+                let result = try await saveAndCloseService.createWorkspaceAndClose(
+                    named: name,
+                    scope: scope
+                )
                 await refreshAfterOperation()
                 notice = UserFacingNotice(
                     title: L10n.text("notice.saved_close_title", result.workspace.name),
@@ -131,7 +139,7 @@ final class AppState {
                     )
                 )
             } else {
-                let result = try await captureService.createWorkspace(named: name)
+                let result = try await captureService.createWorkspace(named: name, scope: scope)
                 await refreshAfterOperation()
                 notice = UserFacingNotice(
                     title: L10n.text("notice.saved_title", result.workspace.name),

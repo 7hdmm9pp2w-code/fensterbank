@@ -40,6 +40,7 @@ Finder windows are part of your working memory: the project folder, references, 
 - One-click **Restore Last Workspace** for rapid context switching
 - Display-aware window placement with off-screen recovery
 - Permission-gated Finder tab capture, ordering, selection, and restore
+- **Save Front Window** from the menu bar keeps just the frontmost Finder window and its tabs; other windows are neither saved nor closed, and updates keep that scope
 - Finder list, icon, column, and gallery view restoration where supported
 - English, Simplified Chinese, and **Follow System** language modes
 - Finder Automation permission guidance built into Settings
