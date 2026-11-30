@@ -34,7 +34,7 @@ struct AswasApp: App {
         Settings {
             SettingsView(appState: appState)
                 .id(appLanguage)
-                .frame(width: 520, height: 360)
+                .frame(width: 600, height: 440)
         }
     }
 }
