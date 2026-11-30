@@ -5,7 +5,7 @@ import OSLog
 /// The Fensterbank button in Finder's toolbar.
 ///
 /// The extension watches no folders and never touches files. It only builds the
-/// button's menu from the list the app shares through the App Group container and
+/// button's menu from the one list file the app writes for it and
 /// passes each choice to the app as a `fensterbank://` URL. The app does the work,
 /// because only it may drive Finder (Automation and Accessibility).
 @objc(FinderSync)
@@ -35,12 +35,7 @@ final class FinderSync: FIFinderSync {
     }
 
     override var toolbarItemImage: NSImage {
-        let image = NSImage(
-            systemSymbolName: "rectangle.stack",
-            accessibilityDescription: "Fensterbank"
-        ) ?? NSImage()
-        image.isTemplate = true
-        return image
+        FensterbankGlyph.image()
     }
 
     override func menu(for menuKind: FIMenuKind) -> NSMenu? {
@@ -132,11 +127,7 @@ final class FinderSync: FIFinderSync {
     }
 
     private func loadIndex() -> FinderButtonIndex? {
-        guard let container = FinderButtonIndex.containerURL() else {
-            log.error("App Group container unavailable")
-            return nil
-        }
-        return FinderButtonIndex.read(from: container)
+        FinderButtonIndex.read(from: FinderButtonIndex.sharedDirectory())
     }
 
     /// Opens the command URL in the app this extension ships inside, so a second copy

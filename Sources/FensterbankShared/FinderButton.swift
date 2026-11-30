@@ -86,14 +86,17 @@ public struct FinderButtonEntry: Codable, Equatable, Identifiable, Sendable {
     }
 }
 
-/// The list the app writes into the shared App Group container and the Finder
-/// extension reads to build its menu. Only the app writes it.
+/// The list the app writes next to its workspaces and the Finder extension reads to
+/// build its menu. Only the app writes it.
+///
+/// The sandboxed extension may read exactly this one file (a read-only sandbox
+/// exception for `~/Library/Application Support/Fensterbank/finder-button.json`),
+/// not the workspaces beside it. This works with any signature, including ad hoc,
+/// where an App Group would need a team.
 public struct FinderButtonIndex: Codable, Equatable, Sendable {
     public static let currentVersion = 1
     public static let fileName = "finder-button.json"
-    /// Info.plist key of both the app and the extension that names the App Group.
-    /// The build script fills it in, because the group starts with the signing team.
-    public static let appGroupInfoKey = "FensterbankAppGroup"
+    public static let folderName = "Fensterbank"
 
     public var version: Int
     public var entries: [FinderButtonEntry]
@@ -110,15 +113,16 @@ public struct FinderButtonIndex: Codable, Equatable, Sendable {
         self.languageCode = languageCode
     }
 
-    /// The shared container of the App Group named in this bundle's Info.plist.
-    public static func containerURL(
-        bundle: Bundle = .main,
-        fileManager: FileManager = .default
-    ) -> URL? {
-        guard let group = bundle.object(forInfoDictionaryKey: appGroupInfoKey) as? String,
-              !group.isEmpty
-        else { return nil }
-        return fileManager.containerURL(forSecurityApplicationGroupIdentifier: group)
+    /// `~/Library/Application Support/Fensterbank` of the real home folder, also
+    /// inside the sandbox, where `NSHomeDirectory()` points into the container.
+    public static func sharedDirectory() -> URL {
+        var home = NSHomeDirectory()
+        if let entry = getpwuid(getuid()), let directory = entry.pointee.pw_dir {
+            home = String(cString: directory)
+        }
+        return URL(fileURLWithPath: home, isDirectory: true)
+            .appendingPathComponent("Library/Application Support", isDirectory: true)
+            .appendingPathComponent(folderName, isDirectory: true)
     }
 
     public static func read(from directory: URL) -> FinderButtonIndex? {

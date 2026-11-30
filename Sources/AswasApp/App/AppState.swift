@@ -55,7 +55,9 @@ final class AppState {
     @ObservationIgnored let workspaceDataDirectory: URL
 
     init() {
-        let rootDirectory = (try? JSONWorkspaceRepository.defaultRootDirectory(folderName: "Fensterbank"))
+        let rootDirectory = (try? JSONWorkspaceRepository.defaultRootDirectory(
+            folderName: FinderButtonIndex.folderName
+        ))
             ?? FileManager.default.homeDirectoryForCurrentUser
                 .appendingPathComponent("Library/Application Support/Fensterbank", isDirectory: true)
         FinderButtonBridge.adoptAswasWorkspacesIfNeeded(into: rootDirectory)
