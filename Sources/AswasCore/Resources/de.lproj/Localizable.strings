@@ -7,6 +7,7 @@
 "menu.workspaces" = "Arbeitsbereiche";
 "menu.no_workspaces" = "Noch keine Arbeitsbereiche";
 "menu.save_current" = "Aktuelle Fenster sichern …";
+"menu.save_front" = "Vorderstes Fenster sichern …";
 "menu.save_close" = "Sichern & schließen …";
 "menu.open_app" = "aswas öffnen";
 "menu.settings" = "Einstellungen …";
@@ -25,6 +26,8 @@
 
 "save.title" = "Aktuelle Fenster sichern";
 "save.message" = "Die aktuell lesbaren Finder-Fenster als Arbeitsbereich sichern.";
+"save.front_title" = "Vorderstes Fenster sichern";
+"save.front_message" = "Das vorderste Finder-Fenster mit seinen Tabs als Arbeitsbereich sichern. Andere Finder-Fenster bleiben geöffnet und werden nicht gesichert.";
 "save.close_title" = "Sichern & schließen";
 "save.close_message" = "Finder-Fenster werden erst geschlossen, wenn der Arbeitsbereich erfolgreich gesichert ist.";
 "save.only_readable" = "Es werden nur lesbare Finder-Fenster gesichert.";
@@ -156,7 +159,7 @@
 "error.empty_name" = "Der Name des Arbeitsbereichs darf nicht leer sein.";
 "error.empty_workspace" = "Es wurden keine lesbaren Finder-Fenster gefunden.";
 "error.accessibility_required" = "Zum Wiederherstellen mehrerer Finder-Tabs sind die Bedienungshilfen erforderlich. Es wurde nichts wiederhergestellt.";
-"error.tab_order_unavailable" = "Ein Finder-Fenster mit mehreren Tabs wurde erkannt, aber seine Tab-Reihenfolge ließ sich nicht zuverlässig lesen. Es wurde nichts gesichert, überschrieben oder geschlossen. Erteile aswas die Bedienungshilfen und sichere erneut.";
+"error.tab_order_unavailable" = "Ein Finder-Fenster mit mehreren Tabs wurde erkannt, aber seine Tab-Reihenfolge ließ sich nicht zuverlässig lesen. Es wurde nichts gesichert, überschrieben oder geschlossen. Klicke in jedem Finder-Fenster mit mehreren Tabs einmal alle Tabs durch (der Finder aktualisiert dann ihre Positionen) und sichere erneut. Hilft das nicht, prüfe, ob aswas die Bedienungshilfen hat.";
 "error.empty_window" = "Ein Finder-Fenster hat keinen wiederherstellbaren Ordner.";
 "error.invalid_tab_index" = "Ein Finder-Fenster hat einen ungültigen Index für den ausgewählten Tab (%d).";
 "error.non_absolute_path" = "Der gesicherte Ordnerpfad ist nicht absolut: %@";
@@ -174,6 +177,7 @@
 "error.script_failed" = "Der Finder konnte nicht gelesen werden. Bitte versuche es erneut.";
 "error.malformed_response" = "Der Finder hat Fensterdaten in einem unerwarteten Format geliefert.";
 "error.operation_progress" = "Ein anderer Finder-Vorgang läuft bereits.";
+"error.front_window_unavailable" = "Das vorderste Finder-Fenster zeigt keinen Ordner, den aswas lesen kann. Hole das Ordnerfenster nach vorn und sichere erneut. Es wurde nichts gesichert oder geschlossen.";
 
 "warning.window_invalid_position" = "Ein Finder-Fenster hatte ungültige Positionsdaten und wurde übersprungen.";
 "warning.window_invalid_dimensions" = "Ein Finder-Fenster hatte ungültige Abmessungen und wurde übersprungen.";
@@ -185,6 +189,7 @@
 "warning.view_restore" = "Ein Finder-Fenster wurde geöffnet, aber seine gesicherte Darstellung ließ sich nicht wiederherstellen.";
 "warning.extra_tabs" = "%d weitere Finder-Tabs konnten mit der öffentlichen Schnittstelle nicht wiederhergestellt werden.";
 "warning.tab_create" = "Ein Finder-Tab konnte nicht wiederhergestellt werden: %@";
+"warning.tab_restore_stopped" = "aswas hat das Anlegen der Finder-Tabs abgebrochen, weil der Finder nicht im Vordergrund war oder keinen neuen Tab bestätigt hat. Kein vorhandener Tab wurde geändert, und kein anderes Programm hat Tastendrücke erhalten.";
 "warning.tab_selection" = "Die Finder-Tabs wurden wiederhergestellt, aber der zuvor ausgewählte Tab ließ sich nicht auswählen.";
 "warning.restore_permission" = "Zum Wiederherstellen dieses Arbeitsbereichs ist die Finder-Automation erforderlich.";
 "warning.close_failed" = "Ein gesichertes Finder-Fenster konnte nicht geschlossen werden.";
