@@ -228,6 +228,64 @@ final class AppState {
         }
     }
 
+    /// Saves the frontmost Finder window in one step. The workspace is named after the
+    /// folder that contains all of its tabs, and an earlier front-window save with that
+    /// name is replaced (the repository keeps a backup), so each folder has one entry.
+    func saveFrontWindow() async {
+        guard beginOperation() else { return }
+        defer { endOperation() }
+        do {
+            let draftName = L10n.text(
+                "save.default_name",
+                Date().formatted(date: .abbreviated, time: .shortened)
+            )
+            let result = try await captureService.createWorkspace(named: draftName, scope: .frontWindow)
+            var saved = result.workspace
+            var replacedEarlier = false
+            if let name = Self.folderName(containing: saved.finder) {
+                for earlier in workspaces
+                where earlier.name == name && earlier.captureScope == .frontWindow && earlier.id != saved.id {
+                    try await libraryService.delete(id: earlier.id)
+                    replacedEarlier = true
+                }
+                saved = try await libraryService.rename(id: saved.id, to: name)
+            }
+            await refreshAfterOperation()
+            present(UserFacingNotice(
+                title: L10n.text(replacedEarlier ? "notice.updated_title" : "notice.saved_title", saved.name),
+                message: L10n.text(
+                    "notice.saved_message",
+                    saved.finder.windows.count,
+                    saved.finder.tabCount,
+                    warningSuffix(result.warnings, errors: [])
+                ),
+                isProblem: !result.warnings.isEmpty
+            ))
+        } catch {
+            showError(error)
+        }
+    }
+
+    /// The name of the deepest folder that contains every tab, unless that is the home
+    /// folder or one directly below it, which would make a meaningless name.
+    static func folderName(containing state: FinderWorkspaceState) -> String? {
+        let paths = state.windows.flatMap(\.tabs).map(\.path)
+        guard let first = paths.first else { return nil }
+        var common = URL(fileURLWithPath: first).standardizedFileURL.pathComponents
+        for path in paths.dropFirst() {
+            let components = URL(fileURLWithPath: path).standardizedFileURL.pathComponents
+            common = Array(zip(common, components).prefix { $0 == $1 }.map(\.0))
+        }
+        let home = FileManager.default.homeDirectoryForCurrentUser.standardizedFileURL.pathComponents
+        guard common.count > 1 else { return nil }
+        if common.starts(with: home) {
+            guard common.count > home.count + 1 else { return nil }
+        } else if common.count <= 2 {
+            return nil
+        }
+        return common.last
+    }
+
     /// Deletes from the menu bar after a confirmation that needs no main window.
     func confirmDelete(_ workspace: WorkspaceSnapshot) async {
         NSApp.activate(ignoringOtherApps: true)

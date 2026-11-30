@@ -7,7 +7,7 @@
 "menu.workspaces" = "Workspaces";
 "menu.no_workspaces" = "No Workspaces Yet";
 "menu.save_current" = "Save Current Windows…";
-"menu.save_front" = "Save Front Window…";
+"menu.save_front" = "Save Front Window";
 "menu.save_close" = "Save & Close…";
 "menu.delete_workspace" = "Delete Workspace";
 "menu.open_app" = "Open aswas";

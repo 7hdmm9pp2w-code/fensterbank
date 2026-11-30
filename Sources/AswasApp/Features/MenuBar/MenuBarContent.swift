@@ -37,7 +37,7 @@ struct MenuBarContent: View {
         }
         .disabled(appState.isOperating)
         Button(L10n.text("menu.save_front")) {
-            presentSave(closeAfterSave: false, scope: .frontWindow)
+            Task { await appState.saveFrontWindow() }
         }
         .disabled(appState.isOperating)
         Button(L10n.text("menu.save_close")) {
