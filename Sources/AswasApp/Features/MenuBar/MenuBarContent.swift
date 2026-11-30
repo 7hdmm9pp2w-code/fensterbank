@@ -37,13 +37,25 @@ struct MenuBarContent: View {
         }
         .disabled(appState.isOperating)
         Button(L10n.text("menu.save_front")) {
-            presentSave(closeAfterSave: false, scope: .frontWindow)
+            Task { await appState.saveFrontWindow() }
         }
         .disabled(appState.isOperating)
         Button(L10n.text("menu.save_close")) {
             presentSave(closeAfterSave: true)
         }
         .disabled(appState.isOperating)
+
+        if !appState.workspaces.isEmpty {
+            Divider()
+            Menu(L10n.text("menu.delete_workspace")) {
+                ForEach(appState.workspaces) { workspace in
+                    Button(workspace.name) {
+                        Task { await appState.confirmDelete(workspace) }
+                    }
+                }
+            }
+            .disabled(appState.isOperating)
+        }
 
         Divider()
         Button(L10n.text("menu.open_app")) {
