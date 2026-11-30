@@ -56,7 +56,8 @@ enum FinderCapturePayloadMapper {
     static func map(
         _ payload: FinderCapturePayload,
         displays: DisplaySnapshot? = nil,
-        tabSnapshots: [FinderCapturedTabSnapshot] = []
+        tabSnapshots: [FinderCapturedTabSnapshot] = [],
+        unmatchedTabGroups: Int = 0
     ) throws -> FinderCaptureResult {
         guard payload.schemaVersion == 1 else {
             throw FinderIntegrationError.malformedResponse
@@ -122,7 +123,12 @@ enum FinderCapturePayloadMapper {
                         displayName: $0.name.isEmpty ? nil : $0.name
                     )
                 }
-            if rawGroup.count > 1, capturedTabs == nil {
+            // A lone entry is a one-tab window only if Accessibility left no multi-tab
+            // window unexplained; otherwise it may be one tab of that window whose
+            // siblings kept stale bounds, and saving it would silently drop them.
+            let hasReliableTabOrder = capturedTabs != nil
+                || (rawGroup.count == 1 && unmatchedTabGroups == 0)
+            if !hasReliableTabOrder {
                 groupsMissingTabMetadata += 1
             }
             windows.append(

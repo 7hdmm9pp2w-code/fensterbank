@@ -8,6 +8,12 @@ struct FinderCapturedTabSnapshot: Equatable, Sendable {
     var selectedTabIndex: Int
 }
 
+struct FinderAccessibilityTabCapture: Equatable, Sendable {
+    var snapshots: [FinderCapturedTabSnapshot]
+    /// Accessibility windows with several tabs that could not be matched unambiguously.
+    var unmatchedTabGroups: Int
+}
+
 struct FinderAccessibilityWindowDescriptor: Equatable, Sendable {
     var frame: CodableRect?
     var tabTitles: [String]
@@ -23,63 +29,95 @@ enum FinderCapturedTabMatcher {
         windows: [FinderCapturedWindowPayload],
         descriptors: [FinderAccessibilityWindowDescriptor]
     ) -> [FinderCapturedTabSnapshot] {
+        matchAll(windows: windows, descriptors: descriptors).snapshots
+    }
+
+    /// Matches in repeated passes. Windows often share tab titles (for example several
+    /// project folders with identical subfolders), and a window whose inactive tabs kept
+    /// stale bounds can only be resolved once the other windows have claimed their
+    /// entries. A pass that resolves nothing ends the search; ambiguous windows stay
+    /// unmatched and are reported, never guessed.
+    static func matchAll(
+        windows: [FinderCapturedWindowPayload],
+        descriptors: [FinderAccessibilityWindowDescriptor]
+    ) -> FinderAccessibilityTabCapture {
         var remaining = Dictionary(uniqueKeysWithValues: windows.map { ($0.id, $0) })
-        var snapshots: [FinderCapturedTabSnapshot] = []
+        var snapshotsByDescriptor: [Int: FinderCapturedTabSnapshot] = [:]
+        var pending = Array(descriptors.indices)
 
-        for descriptor in descriptors {
-            guard !descriptor.tabTitles.isEmpty,
-                  descriptor.tabTitles.indices.contains(descriptor.selectedTabIndex) else {
-                continue
-            }
-
-            let selectedTitle = descriptor.tabTitles[descriptor.selectedTabIndex]
-            guard let anchor = bestAnchor(
-                titled: selectedTitle,
-                expectedFrame: descriptor.frame,
-                candidates: Array(remaining.values)
-            ) else {
-                continue
-            }
-
-            // Work on a copy so an ambiguous tab does not consume entries needed by
-            // another physical Finder window.
-            var candidateRemaining = remaining
-            candidateRemaining.removeValue(forKey: anchor.id)
-            var orderedWindows: [FinderCapturedWindowPayload?] = Array(
-                repeating: nil,
-                count: descriptor.tabTitles.count
-            )
-            orderedWindows[descriptor.selectedTabIndex] = anchor
-
-            var complete = true
-            for index in descriptor.tabTitles.indices where index != descriptor.selectedTabIndex {
-                guard let match = matchInactiveTab(
-                    titled: descriptor.tabTitles[index],
-                    anchor: anchor,
-                    candidates: Array(candidateRemaining.values)
-                ) else {
-                    complete = false
-                    break
+        var madeProgress = true
+        while madeProgress, !pending.isEmpty {
+            madeProgress = false
+            var stillPending: [Int] = []
+            for index in pending {
+                if let (snapshot, claimedIDs) = matchOne(descriptors[index], remaining: remaining) {
+                    snapshotsByDescriptor[index] = snapshot
+                    claimedIDs.forEach { remaining.removeValue(forKey: $0) }
+                    madeProgress = true
+                } else {
+                    stillPending.append(index)
                 }
-                orderedWindows[index] = match
-                candidateRemaining.removeValue(forKey: match.id)
             }
-
-            guard complete else { continue }
-            let resolved = orderedWindows.compactMap { $0 }
-            guard resolved.count == descriptor.tabTitles.count else { continue }
-
-            remaining = candidateRemaining
-            snapshots.append(
-                FinderCapturedTabSnapshot(
-                    windowIDs: resolved.map(\.id),
-                    tabs: resolved.map(tabState),
-                    selectedTabIndex: descriptor.selectedTabIndex
-                )
-            )
+            pending = stillPending
         }
 
-        return snapshots
+        return FinderAccessibilityTabCapture(
+            // Keep Accessibility's front-to-back window order.
+            snapshots: snapshotsByDescriptor.keys.sorted().compactMap { snapshotsByDescriptor[$0] },
+            unmatchedTabGroups: pending.filter { descriptors[$0].tabTitles.count > 1 }.count
+        )
+    }
+
+    private static func matchOne(
+        _ descriptor: FinderAccessibilityWindowDescriptor,
+        remaining: [Int: FinderCapturedWindowPayload]
+    ) -> (FinderCapturedTabSnapshot, [Int])? {
+        guard !descriptor.tabTitles.isEmpty,
+              descriptor.tabTitles.indices.contains(descriptor.selectedTabIndex) else {
+            return nil
+        }
+
+        let selectedTitle = descriptor.tabTitles[descriptor.selectedTabIndex]
+        guard let anchor = bestAnchor(
+            titled: selectedTitle,
+            expectedFrame: descriptor.frame,
+            candidates: Array(remaining.values)
+        ) else {
+            return nil
+        }
+
+        // Work on a copy so an ambiguous tab does not consume entries needed by
+        // another physical Finder window.
+        var candidateRemaining = remaining
+        candidateRemaining.removeValue(forKey: anchor.id)
+        var orderedWindows: [FinderCapturedWindowPayload?] = Array(
+            repeating: nil,
+            count: descriptor.tabTitles.count
+        )
+        orderedWindows[descriptor.selectedTabIndex] = anchor
+
+        for index in descriptor.tabTitles.indices where index != descriptor.selectedTabIndex {
+            guard let match = matchInactiveTab(
+                titled: descriptor.tabTitles[index],
+                anchor: anchor,
+                candidates: Array(candidateRemaining.values)
+            ) else {
+                return nil
+            }
+            orderedWindows[index] = match
+            candidateRemaining.removeValue(forKey: match.id)
+        }
+
+        let resolved = orderedWindows.compactMap { $0 }
+        guard resolved.count == descriptor.tabTitles.count else { return nil }
+        return (
+            FinderCapturedTabSnapshot(
+                windowIDs: resolved.map(\.id),
+                tabs: resolved.map(tabState),
+                selectedTabIndex: descriptor.selectedTabIndex
+            ),
+            resolved.map(\.id)
+        )
     }
 
     private static func bestAnchor(
@@ -149,10 +187,86 @@ final class FinderAccessibilityTabController: FinderTabUIDriving, @unchecked Sen
 
     func captureTabs(
         for windows: [FinderCapturedWindowPayload]
-    ) -> [FinderCapturedTabSnapshot] {
-        guard AXIsProcessTrusted(), let context = finderContext() else { return [] }
+    ) -> FinderAccessibilityTabCapture {
+        guard AXIsProcessTrusted(), let context = finderContext() else {
+            return FinderAccessibilityTabCapture(snapshots: [], unmatchedTabGroups: 0)
+        }
         let descriptors = context.windows.compactMap(windowDescriptor)
-        return FinderCapturedTabMatcher.match(windows: windows, descriptors: descriptors)
+        let capture = FinderCapturedTabMatcher.matchAll(windows: windows, descriptors: descriptors)
+        let covered = capture.snapshots.reduce(0) { $0 + $1.windowIDs.count }
+        if covered < windows.count {
+            logStructure(of: context, scriptEntries: windows, coveredEntries: covered)
+        }
+        return capture
+    }
+
+    /// Logs the shape of Finder's Accessibility tree when it does not explain every
+    /// scripted Finder entry, so capture problems on new macOS releases can be diagnosed.
+    /// Only roles, attribute names, counts and yes/no matches are logged, never folder
+    /// names or paths.
+    private func logStructure(
+        of context: FinderContext,
+        scriptEntries: [FinderCapturedWindowPayload],
+        coveredEntries: Int
+    ) {
+        let names = Set(scriptEntries.map(\.name))
+        let boundsGroups = FinderCapturedWindowGrouper.group(scriptEntries).map(\.count)
+        AswasLog.capture.notice(
+            "AX diag: \(context.windows.count) AX windows, \(scriptEntries.count) script entries, \(coveredEntries) covered, entry groups by bounds \(boundsGroups.description, privacy: .public)"
+        )
+        for (index, window) in context.windows.enumerated() {
+            let title: String? = attribute(window, kAXTitleAttribute as String)
+            let titleMatches = title.map { names.contains($0) } ?? false
+            let all = descendants(of: window)
+            var tabInfo = "no AXTabGroup"
+            if let tabGroup = firstDescendant(of: window, matchingRole: kAXTabGroupRole as String) {
+                let explicitTabs: [AXUIElement]? = attribute(tabGroup, kAXTabsAttribute as String)
+                let groupChildren: [AXUIElement] = attribute(tabGroup, kAXChildrenAttribute as String) ?? []
+                let elements = tabs(in: tabGroup)
+                let titles: [String] = elements.compactMap { attribute($0, kAXTitleAttribute as String) }
+                tabInfo = "AXTabs \(explicitTabs.map { String($0.count) } ?? "nil"), elements \(elements.count), "
+                    + "titled \(titles.filter { !$0.isEmpty }.count), matchScript \(titles.filter(names.contains).count), "
+                    + "groupChildren \(histogram(groupChildren))"
+                if let first = elements.first ?? groupChildren.first {
+                    tabInfo += ", firstTab role \(elementRole(first) ?? "-") subrole \(subrole(first) ?? "-") attrs \(attributeNames(first))"
+                }
+            }
+            let tabLike = all.filter { subrole($0) == "AXTabButton" || elementRole($0) == "AXTabButton" }
+            AswasLog.capture.notice(
+                "AX diag window \(index): titleMatchesScript \(titleMatches), tabButtonsAnywhere \(tabLike.count), \(tabInfo, privacy: .public)"
+            )
+            AswasLog.capture.notice(
+                "AX diag window \(index) roles: \(self.histogram(all), privacy: .public) | subroles: \(self.subroleHistogram(all), privacy: .public)"
+            )
+        }
+    }
+
+    private func histogram(_ elements: [AXUIElement]) -> String {
+        counted(elements.map { elementRole($0) ?? "?" })
+    }
+
+    private func subroleHistogram(_ elements: [AXUIElement]) -> String {
+        counted(elements.compactMap(subrole))
+    }
+
+    private func counted(_ values: [String]) -> String {
+        Dictionary(values.map { ($0, 1) }, uniquingKeysWith: +)
+            .sorted { $0.key < $1.key }
+            .map { "\($0.key)x\($0.value)" }
+            .joined(separator: " ")
+    }
+
+    private func subrole(_ element: AXUIElement) -> String? {
+        attribute(element, kAXSubroleAttribute as String)
+    }
+
+    private func attributeNames(_ element: AXUIElement) -> String {
+        var names: CFArray?
+        guard AXUIElementCopyAttributeNames(element, &names) == .success,
+              let list = names as? [String] else {
+            return "-"
+        }
+        return list.joined(separator: ",")
     }
 
     // MARK: FinderTabUIDriving

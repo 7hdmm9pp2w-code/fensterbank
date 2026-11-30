@@ -41,15 +41,17 @@ public actor FinderAppleScriptIntegration: FinderWorkspaceIntegration {
                 throw FinderIntegrationError.malformedResponse
             }
             let payload = try decoder.decode(FinderCapturePayload.self, from: data)
-            let tabSnapshots = tabController.captureTabs(for: payload.windows)
+            let tabCapture = tabController.captureTabs(for: payload.windows)
+            let tabSnapshots = tabCapture.snapshots
             AswasLog.capture.info(
-                "Captured complete tab groups for \(tabSnapshots.count) of \(payload.windows.count) Finder windows"
+                "Captured \(tabSnapshots.count) tab groups covering \(tabSnapshots.reduce(0) { $0 + $1.windowIDs.count }) of \(payload.windows.count) Finder entries; \(tabCapture.unmatchedTabGroups) multi-tab windows unmatched"
             )
             let displays = await displayProvider.snapshot()
             let result = try FinderCapturePayloadMapper.map(
                 payload,
                 displays: displays,
-                tabSnapshots: tabSnapshots
+                tabSnapshots: tabSnapshots,
+                unmatchedTabGroups: tabCapture.unmatchedTabGroups
             )
             AswasLog.capture.info("Captured \(result.state.windows.count) Finder windows")
             return result
