@@ -4,19 +4,9 @@ import AswasCore
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private static var initialMainWindowRequested = false
-    static let showMainWindowAtLaunchKey = "showMainWindowAtLaunch"
-
-    static var showsMainWindowAtLaunch: Bool {
-        UserDefaults.standard.bool(forKey: showMainWindowAtLaunchKey)
-    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        if Self.showsMainWindowAtLaunch {
-            Self.prepareToShowMainWindow()
-        } else {
-            // Menu bar only: no Dock icon until the main window is opened.
-            NSApp.setActivationPolicy(.accessory)
-        }
+        Self.prepareToShowMainWindow()
         observeMainWindowLifecycle()
         AswasLog.app.info("aswas launched")
     }

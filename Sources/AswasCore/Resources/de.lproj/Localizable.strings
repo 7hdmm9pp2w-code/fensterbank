@@ -7,9 +7,8 @@
 "menu.workspaces" = "Arbeitsbereiche";
 "menu.no_workspaces" = "Noch keine Arbeitsbereiche";
 "menu.save_current" = "Aktuelle Fenster sichern …";
-"menu.save_front" = "Vorderstes Fenster sichern";
+"menu.save_front" = "Vorderstes Fenster sichern …";
 "menu.save_close" = "Sichern & schließen …";
-"menu.delete_workspace" = "Arbeitsbereich löschen";
 "menu.open_app" = "aswas öffnen";
 "menu.settings" = "Einstellungen …";
 "menu.quit" = "aswas beenden";
@@ -112,7 +111,6 @@
 "settings.advanced" = "Erweitert";
 "settings.language" = "Sprache";
 "settings.launch_login" = "Bei der Anmeldung starten";
-"settings.show_main_at_launch" = "Hauptfenster beim Start öffnen";
 "settings.default_restore" = "Standardmodus beim Wiederherstellen";
 "settings.restore_open" = "Öffnen";
 "settings.restore_replace" = "Ersetzen";
@@ -152,7 +150,6 @@
 "notice.updated_close_message" = "Aktuellen Finder-Stand gesichert und danach %d Fenster geschlossen.%@";
 "notice.restored_title" = "%@ wiederhergestellt";
 "notice.restored_message" = "%d Fenster geöffnet, %d Ordner wiederhergestellt.%@";
-"notice.deleted_title" = "%@ gelöscht";
 "notice.operation_title" = "Vorgang läuft";
 "notice.operation_message" = "Warte, bis der aktuelle Finder-Vorgang abgeschlossen ist.";
 "notice.error_title" = "aswas konnte den Vorgang nicht abschließen";

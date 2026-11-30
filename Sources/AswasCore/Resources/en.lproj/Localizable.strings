@@ -7,9 +7,8 @@
 "menu.workspaces" = "Workspaces";
 "menu.no_workspaces" = "No Workspaces Yet";
 "menu.save_current" = "Save Current Windows…";
-"menu.save_front" = "Save Front Window";
+"menu.save_front" = "Save Front Window…";
 "menu.save_close" = "Save & Close…";
-"menu.delete_workspace" = "Delete Workspace";
 "menu.open_app" = "Open aswas";
 "menu.settings" = "Settings…";
 "menu.quit" = "Quit aswas";
@@ -112,7 +111,6 @@
 "settings.advanced" = "Advanced";
 "settings.language" = "Language";
 "settings.launch_login" = "Launch at Login";
-"settings.show_main_at_launch" = "Open Main Window at Launch";
 "settings.default_restore" = "Default Restore Mode";
 "settings.restore_open" = "Open";
 "settings.restore_replace" = "Replace";
@@ -152,7 +150,6 @@
 "notice.updated_close_message" = "Saved current Finder state, then closed %d windows.%@";
 "notice.restored_title" = "%@ Restored";
 "notice.restored_message" = "%d windows opened. %d folders restored.%@";
-"notice.deleted_title" = "%@ Deleted";
 "notice.operation_title" = "Operation in Progress";
 "notice.operation_message" = "Wait for the current Finder operation to finish.";
 "notice.error_title" = "aswas Couldn’t Complete the Operation";
