@@ -19,6 +19,7 @@ struct SettingsView: View {
                     Text(L10n.text("language.english")).tag(AswasLanguage.english.rawValue)
                     Text(L10n.text("language.simplified_chinese"))
                         .tag(AswasLanguage.simplifiedChinese.rawValue)
+                    Text(L10n.text("language.german")).tag(AswasLanguage.german.rawValue)
                 }
                 Toggle(L10n.text("settings.launch_login"), isOn: $launchAtLogin)
                     .onChange(of: launchAtLogin) { _, enabled in
