@@ -139,6 +139,7 @@
 
 "notice.permission_title" = "Finder-Berechtigung erforderlich";
 "notice.permission_message" = "Erlaube Fensterbank unter Systemeinstellungen › Datenschutz & Sicherheit › Automation, den Finder zu steuern, und wähle dann „Erneut prüfen“.";
+"notice.permission_restore_message" = "Erlaube Fensterbank unter Systemeinstellungen › Datenschutz & Sicherheit › Automation, den Finder zu steuern, und stelle den Arbeitsbereich dann erneut wieder her. Es wurde nichts wiederhergestellt.";
 "notice.accessibility_title" = "Bedienungshilfen erforderlich";
 "notice.accessibility_message" = "Aktiviere Fensterbank unter Systemeinstellungen › Datenschutz & Sicherheit › Bedienungshilfen und wähle dann „Erneut prüfen“. Fenster ohne Tabs lassen sich auch ohne diese Berechtigung sichern.";
 "notice.accessibility_restore_title" = "Bedienungshilfen zum Wiederherstellen von Tabs erforderlich";

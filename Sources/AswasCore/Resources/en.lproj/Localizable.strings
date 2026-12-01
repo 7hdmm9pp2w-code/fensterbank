@@ -139,6 +139,7 @@
 
 "notice.permission_title" = "Finder Permission Needed";
 "notice.permission_message" = "Allow Fensterbank to control Finder in System Settings › Privacy & Security › Automation, then choose Check Again.";
+"notice.permission_restore_message" = "Allow Fensterbank to control Finder in System Settings › Privacy & Security › Automation, then restore the workspace again. Nothing was restored.";
 "notice.accessibility_title" = "Accessibility Permission Needed";
 "notice.accessibility_message" = "Enable Fensterbank in System Settings › Privacy & Security › Accessibility, then choose Check Again. Window-only saving remains available without this permission.";
 "notice.accessibility_restore_title" = "Accessibility Needed to Restore Tabs";
