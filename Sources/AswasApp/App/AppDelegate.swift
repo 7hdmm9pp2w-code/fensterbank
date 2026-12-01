@@ -49,6 +49,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         observeMainWindowLifecycle()
         AswasLog.app.info("Fensterbank launched (by user: \(Self.launchedByUser, privacy: .public))")
+        AccessibilityRepairRunner.runIfNeeded()
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
