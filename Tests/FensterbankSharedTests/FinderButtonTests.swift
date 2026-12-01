@@ -8,7 +8,7 @@ struct FinderButtonCommandTests {
     @Test
     func everyCommandSurvivesTheTripThroughItsURL() {
         let commands: [FinderButtonCommand] = [
-            .saveFrontWindow, .restore(id), .delete(id), .openApp
+            .saveFrontWindow, .restore(id), .rename(id), .delete(id), .openApp
         ]
         for command in commands {
             #expect(FinderButtonCommand(url: command.url) == command)
@@ -19,6 +19,10 @@ struct FinderButtonCommandTests {
     func urlsHaveTheDocumentedShape() {
         #expect(FinderButtonCommand.saveFrontWindow.url.absoluteString == "fensterbank://save-front")
         #expect(FinderButtonCommand.openApp.url.absoluteString == "fensterbank://open")
+        #expect(
+            FinderButtonCommand.rename(id).url.absoluteString
+                == "fensterbank://rename?id=6F1C2B9E-2D4A-4B7C-9E10-3A5D7F8B1C22"
+        )
         #expect(
             FinderButtonCommand.restore(id).url.absoluteString
                 == "fensterbank://restore?id=6F1C2B9E-2D4A-4B7C-9E10-3A5D7F8B1C22"
@@ -31,6 +35,7 @@ struct FinderButtonCommandTests {
             "https://save-front",
             "fensterbank://format-disk",
             "fensterbank://restore",
+            "fensterbank://rename",
             "fensterbank://delete?id=not-a-uuid",
             "aswas://save-front"
         ]

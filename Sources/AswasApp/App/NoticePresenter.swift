@@ -53,8 +53,11 @@ enum NoticePresenter {
 
         let token = UUID()
         bannerToken = token
+        // A banner with a note, such as a window moved to another display, stays
+        // long enough to be read.
+        let duration: Duration = notice.message.count > 60 ? .seconds(5) : .seconds(2.5)
         Task { @MainActor in
-            try? await Task.sleep(for: .seconds(2.5))
+            try? await Task.sleep(for: duration)
             hideBanner(token: token)
         }
     }

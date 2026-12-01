@@ -5,12 +5,14 @@ import Foundation
 /// The Finder extension is sandboxed and cannot drive Finder itself, so every menu
 /// item becomes one of these commands and travels to the app as a URL:
 /// `fensterbank://save-front`, `fensterbank://restore?id=…`,
-/// `fensterbank://delete?id=…` and `fensterbank://open`.
+/// `fensterbank://rename?id=…`, `fensterbank://delete?id=…` and `fensterbank://open`.
 public enum FinderButtonCommand: Equatable, Sendable {
     /// Save the frontmost Finder window and its tabs.
     case saveFrontWindow
     /// Restore the workspace with this ID.
     case restore(UUID)
+    /// Ask for a new name for the workspace with this ID.
+    case rename(UUID)
     /// Delete the workspace with this ID after the app has asked for confirmation.
     case delete(UUID)
     /// Show the app's window.
@@ -21,6 +23,7 @@ public enum FinderButtonCommand: Equatable, Sendable {
     private enum Verb: String {
         case saveFront = "save-front"
         case restore
+        case rename
         case delete
         case open
     }
@@ -33,6 +36,9 @@ public enum FinderButtonCommand: Equatable, Sendable {
             components.host = Verb.saveFront.rawValue
         case .restore(let id):
             components.host = Verb.restore.rawValue
+            components.queryItems = [URLQueryItem(name: "id", value: id.uuidString)]
+        case .rename(let id):
+            components.host = Verb.rename.rawValue
             components.queryItems = [URLQueryItem(name: "id", value: id.uuidString)]
         case .delete(let id):
             components.host = Verb.delete.rawValue
@@ -61,6 +67,9 @@ public enum FinderButtonCommand: Equatable, Sendable {
         case .restore:
             guard let id else { return nil }
             self = .restore(id)
+        case .rename:
+            guard let id else { return nil }
+            self = .rename(id)
         case .delete:
             guard let id else { return nil }
             self = .delete(id)

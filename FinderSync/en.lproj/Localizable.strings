@@ -2,5 +2,6 @@
 "menu.save_window" = "Save This Window";
 "menu.restore_header" = "Restore";
 "menu.no_workspaces" = "No workspaces yet";
+"menu.rename" = "Rename Workspace";
 "menu.delete" = "Delete Workspace";
 "menu.open_app" = "Open Fensterbank…";

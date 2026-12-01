@@ -61,6 +61,7 @@ extension FinderButtonCommand {
         switch self {
         case .saveFrontWindow: "save-front"
         case .restore: "restore"
+        case .rename: "rename"
         case .delete: "delete"
         case .openApp: "open"
         }

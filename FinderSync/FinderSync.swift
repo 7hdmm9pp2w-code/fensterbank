@@ -66,15 +66,8 @@ final class FinderSync: FIFinderSync {
             }
 
             menu.addItem(.separator())
-            let delete = NSMenuItem(title: text("menu.delete"), action: nil, keyEquivalent: "")
-            let deleteMenu = NSMenu(title: text("menu.delete"))
-            for (position, entry) in shownEntries.enumerated() {
-                let remove = item(entry.name, action: #selector(deleteWorkspace(_:)))
-                remove.tag = position
-                deleteMenu.addItem(remove)
-            }
-            delete.submenu = deleteMenu
-            menu.addItem(delete)
+            menu.addItem(workspaceSubmenu(text("menu.rename"), action: #selector(renameWorkspace(_:))))
+            menu.addItem(workspaceSubmenu(text("menu.delete"), action: #selector(deleteWorkspace(_:))))
         }
 
         menu.addItem(.separator())
@@ -93,6 +86,11 @@ final class FinderSync: FIFinderSync {
         send(.restore(entry.id))
     }
 
+    @objc private func renameWorkspace(_ sender: NSMenuItem) {
+        guard let entry = entry(for: sender) else { return }
+        send(.rename(entry.id))
+    }
+
     @objc private func deleteWorkspace(_ sender: NSMenuItem) {
         guard let entry = entry(for: sender) else { return }
         send(.delete(entry.id))
@@ -103,6 +101,19 @@ final class FinderSync: FIFinderSync {
     }
 
     // MARK: Helpers
+
+    /// An item whose submenu lists every workspace; the tag is the entry's position.
+    private func workspaceSubmenu(_ title: String, action: Selector) -> NSMenuItem {
+        let parent = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+        let submenu = NSMenu(title: title)
+        for (position, entry) in shownEntries.enumerated() {
+            let child = item(entry.name, action: action)
+            child.tag = position
+            submenu.addItem(child)
+        }
+        parent.submenu = submenu
+        return parent
+    }
 
     private func item(_ title: String, action: Selector) -> NSMenuItem {
         let item = NSMenuItem(title: title, action: action, keyEquivalent: "")

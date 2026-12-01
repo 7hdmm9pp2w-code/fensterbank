@@ -30,6 +30,7 @@ Bedient wird Fensterbank über einen Knopf in der Symbolleiste jedes Finder-Fens
       Verhandlung Dienstag
       Projekt Muster Pharma
    ───────────────────────
+   Arbeitsbereich umbenennen ▸
    Arbeitsbereich löschen ▸
    ───────────────────────
    Fensterbank öffnen …
@@ -39,6 +40,10 @@ Bedient wird Fensterbank über einen Knopf in der Symbolleiste jedes Finder-Fens
   Arbeitsbereich heißt wie der Ordner, der alle Tabs enthält. Sicherst du denselben Ordner
   noch einmal, ersetzt der neue Stand den alten.
 - **Wiederherstellen** öffnet den Arbeitsbereich neben den Fenstern, die schon offen sind.
+  Fehlt der Bildschirm, auf dem er gesichert wurde, landet das Fenster auf dem
+  Hauptbildschirm. Ein kurzer Hinweis oben rechts sagt das.
+- **Arbeitsbereich umbenennen** fragt in einem kleinen Fenster nach dem neuen Namen.
+  Dasselbe steht auch im Menü des Fensterbank-Symbols in der Menüleiste.
 - **Arbeitsbereich löschen** fragt nach und entfernt dann nur den gespeicherten Eintrag.
   Deine Ordner und Dateien bleiben unberührt.
 
@@ -162,8 +167,9 @@ der App mit (`Contents/Resources/LICENSE.txt`).
 
 **Fensterbank** (German for *windowsill*) puts a button into the toolbar of every Finder
 window. **Save This Window** stores the window and all its tabs as a workspace.
-**Restore** brings it back with the same tab order, selected tab and display, and
-**Delete Workspace** removes a saved entry after asking (your folders are never touched).
+**Restore** brings it back with the same tab order, selected tab and display,
+**Rename Workspace** asks for a new name, and **Delete Workspace** removes a saved
+entry after asking (your folders are never touched).
 A menu bar icon and a library window offer the rest: rename, preview, update, save
 several windows at once.
 
