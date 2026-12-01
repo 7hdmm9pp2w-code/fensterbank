@@ -139,6 +139,7 @@
 
 "notice.permission_title" = "需要 Finder 权限";
 "notice.permission_message" = "请在“系统设置 › 隐私与安全性 › 自动化”中允许 Fensterbank 控制 Finder，然后选择“重新检查”。";
+"notice.permission_restore_message" = "请在“系统设置 › 隐私与安全性 › 自动化”中允许 Fensterbank 控制 Finder，然后再次恢复此工作区。未恢复任何内容。";
 "notice.accessibility_title" = "需要辅助功能权限";
 "notice.accessibility_message" = "请在“系统设置 › 隐私与安全性 › 辅助功能”中启用 Fensterbank，然后选择“重新检查”。未授权时仍可使用窗口级保存。";
 "notice.accessibility_restore_title" = "恢复标签页需要辅助功能权限";

@@ -461,14 +461,39 @@ final class AppState {
         return await prepareTabRestore()
     }
 
+    /// Restoring tabs needs Finder control and Accessibility. The capability check
+    /// never asks, so this asks for whichever is still missing; macOS shows its own
+    /// prompt. When one stays missing, a notice says so: a restore started from the
+    /// Finder button has no window that could show it otherwise.
     private func prepareTabRestore() async -> Bool {
         capabilities = await integration.checkCapabilities()
         guard !capabilities.canRestoreTabs else { return true }
+
+        if capabilities.automationPermission != .granted {
+            let status = await integration.requestAutomationPermission()
+            capabilities = await integration.checkCapabilities()
+            guard status == .granted else {
+                present(UserFacingNotice(
+                    title: L10n.text("notice.permission_title"),
+                    message: L10n.text("notice.permission_restore_message"),
+                    isProblem: true
+                ))
+                return false
+            }
+            if capabilities.canRestoreTabs { return true }
+        }
 
         _ = await integration.requestAccessibilityPermission()
         capabilities = await integration.checkCapabilities()
         guard capabilities.canRestoreTabs else {
             isAwaitingAccessibilityPermission = true
+            // A banner, not an alert: macOS may be showing its own Accessibility
+            // prompt right now, and nothing should cover it.
+            present(UserFacingNotice(
+                title: L10n.text("notice.accessibility_restore_title"),
+                message: L10n.text("notice.accessibility_restore_message"),
+                isProblem: false
+            ))
             return false
         }
         isAwaitingAccessibilityPermission = false

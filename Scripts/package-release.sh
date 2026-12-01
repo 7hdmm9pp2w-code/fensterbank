@@ -33,6 +33,13 @@ for binary in "${APP}/Contents/MacOS/Fensterbank" \
     fi
 done
 
+# A public release must not carry the builder's home folder, for example in a
+# build path left behind in a binary.
+if LC_ALL=C grep -r -a -F -l -- "${HOME}/" "${APP}" >&2; then
+    echo "error: the files above contain the home folder path; nothing was packed" >&2
+    exit 1
+fi
+
 mkdir -p "${PACKAGE_DIR}"
 rm -f "${ARCHIVE}" "${ARCHIVE}.sha256"
 # ditto keeps the bundle's signature and extended attributes intact.

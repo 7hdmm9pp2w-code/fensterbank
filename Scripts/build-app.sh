@@ -55,6 +55,9 @@ BIN_PATH="$(swift build --package-path "${PROJECT_DIR}" -c release ${SWIFT_ARCH_
 
 mkdir -p "${STAGED_APP}/Contents/MacOS" "${STAGED_APP}/Contents/Resources/Scripts"
 cp "${BIN_PATH}/${PRODUCT}" "${STAGED_APP}/Contents/MacOS/${PRODUCT}"
+# Debug symbol entries name every object file by its absolute build path, which
+# includes the builder's home folder. They are not needed to run the app.
+strip -S "${STAGED_APP}/Contents/MacOS/${PRODUCT}"
 cp "${PROJECT_DIR}/Configuration/Info.plist" "${STAGED_APP}/Contents/Info.plist"
 printf 'APPL????' > "${STAGED_APP}/Contents/PkgInfo"
 cp "${PROJECT_DIR}/Sources/AswasCore/Resources/Scripts/"*.applescript \
