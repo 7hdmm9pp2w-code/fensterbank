@@ -80,7 +80,11 @@ Dann, gleich ob mit Homebrew oder von Hand:
    Bedienungshilfen). Ohne sie lassen sich nur Fenster mit einem Tab sichern.
 
 Weil die Signatur ad hoc ist, erkennt macOS eine neue Version nicht als dieselbe App.
-Nach einem Update fragt es deshalb Automation und Bedienungshilfen noch einmal ab.
+Nach einem Update fragt es deshalb Automation und Bedienungshilfen noch einmal ab. Der
+Eintrag der Vorversion unter Bedienungshilfen sähe weiter eingeschaltet aus, gälte aber
+nicht mehr, und macOS fragte bei jedem Klick. Deshalb entfernt Fensterbank beim ersten
+Start einer neuen Version diesen einen eigenen Eintrag, wenn er nicht mehr gilt. macOS
+fragt dann einmal. Andere Einträge fasst Fensterbank nicht an.
 
 Damit der Knopf auch nach einem Neustart sofort reagiert, schalte in den Einstellungen
 **Beim Anmelden öffnen** ein. Nötig ist das nicht, denn der Knopf startet Fensterbank bei
@@ -171,7 +175,10 @@ Anyway* (the build is signed ad hoc and not notarized), or install it with Homeb
 is off” in the app's window. It opens the place in System Settings where Finder
 extensions are switched on (*General › Login Items & Extensions*). If the button does
 not show up, use Finder's *View › Customize Toolbar…*. Finder Automation is required;
-Accessibility is required for windows with several tabs.
+Accessibility is required for windows with several tabs. Because of the ad hoc
+signature, macOS asks for both again after each update; on the first launch of a new
+version Fensterbank removes its own outdated Accessibility entry, so macOS asks once
+instead of on every click.
 
 **Privacy:** everything stays on your Mac. The sandboxed Finder extension watches no
 folders and may read exactly one file, the list of workspace names and IDs the app
