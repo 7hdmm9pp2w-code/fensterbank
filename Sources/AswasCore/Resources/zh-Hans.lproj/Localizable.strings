@@ -9,6 +9,7 @@
 "menu.save_current" = "保存当前窗口…";
 "menu.save_front" = "保存最前面的窗口";
 "menu.save_close" = "保存并关闭…";
+"menu.rename_workspace" = "重命名工作区";
 "menu.delete_workspace" = "删除工作区";
 "menu.open_app" = "打开 Fensterbank";
 "menu.settings" = "设置…";

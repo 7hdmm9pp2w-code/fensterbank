@@ -9,6 +9,7 @@
 "menu.save_current" = "Aktuelle Fenster sichern …";
 "menu.save_front" = "Vorderstes Fenster sichern";
 "menu.save_close" = "Sichern & schließen …";
+"menu.rename_workspace" = "Arbeitsbereich umbenennen";
 "menu.delete_workspace" = "Arbeitsbereich löschen";
 "menu.open_app" = "Fensterbank öffnen";
 "menu.settings" = "Einstellungen …";

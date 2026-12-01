@@ -104,6 +104,9 @@ final class AppState {
             let mode = UserDefaults.standard.string(forKey: "defaultRestoreMode")
                 .flatMap(RestoreMode.init(rawValue:)) ?? .open
             await requestRestore(workspace, mode: mode)
+        case .rename(let id):
+            guard let workspace = await workspace(withID: id) else { return }
+            await promptRename(workspace)
         case .delete(let id):
             guard let workspace = await workspace(withID: id) else { return }
             await confirmDelete(workspace)
@@ -195,7 +198,7 @@ final class AppState {
                         result.closedWindowCount,
                         warningSuffix(result.warnings, errors: result.errors)
                     ),
-                    isProblem: !(result.warnings.isEmpty && result.errors.isEmpty)
+                    isProblem: Self.needsAttention(result.warnings, errors: result.errors)
                 ))
             } else {
                 let result = try await captureService.createWorkspace(named: name, scope: scope)
@@ -208,7 +211,7 @@ final class AppState {
                         result.workspace.finder.tabCount,
                         warningSuffix(result.warnings, errors: [])
                     ),
-                    isProblem: !result.warnings.isEmpty
+                    isProblem: Self.needsAttention(result.warnings, errors: [])
                 ))
             }
         } catch {
@@ -229,7 +232,7 @@ final class AppState {
                     result.workspace.finder.windows.count,
                     warningSuffix(result.warnings, errors: [])
                 ),
-                isProblem: !result.warnings.isEmpty
+                isProblem: Self.needsAttention(result.warnings, errors: [])
             ))
         } catch {
             showError(error)
@@ -249,7 +252,7 @@ final class AppState {
                     result.closedWindowCount,
                     warningSuffix(result.warnings, errors: result.errors)
                 ),
-                isProblem: !(result.warnings.isEmpty && result.errors.isEmpty)
+                isProblem: Self.needsAttention(result.warnings, errors: result.errors)
             ))
         } catch {
             showError(error)
@@ -313,7 +316,7 @@ final class AppState {
                     saved.finder.tabCount,
                     warningSuffix(result.warnings, errors: [])
                 ),
-                isProblem: !result.warnings.isEmpty
+                isProblem: Self.needsAttention(result.warnings, errors: [])
             ))
         } catch {
             showError(error)
@@ -341,6 +344,25 @@ final class AppState {
     }
 
     /// Deletes from the menu bar after a confirmation that needs no main window.
+    /// Asks for a new name in a small dialog. The Finder button and the menu bar use
+    /// it; the library window renames in place.
+    func promptRename(_ workspace: WorkspaceSnapshot) async {
+        NSApp.activate(ignoringOtherApps: true)
+        let alert = NSAlert()
+        alert.messageText = L10n.text("workspace.rename_title")
+        let field = NSTextField(string: workspace.name)
+        field.frame = NSRect(x: 0, y: 0, width: 300, height: 24)
+        field.lineBreakMode = .byTruncatingTail
+        alert.accessoryView = field
+        alert.addButton(withTitle: L10n.text("common.rename"))
+        alert.addButton(withTitle: L10n.text("common.cancel"))
+        alert.window.initialFirstResponder = field
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        let name = field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty, name != workspace.name else { return }
+        await renameWorkspace(workspace, to: name)
+    }
+
     func confirmDelete(_ workspace: WorkspaceSnapshot) async {
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
@@ -396,7 +418,7 @@ final class AppState {
                     workspace.name,
                     warningSuffix(result.warnings, errors: result.errors)
                 ),
-                isProblem: !(result.warnings.isEmpty && result.errors.isEmpty)
+                isProblem: Self.needsAttention(result.warnings, errors: result.errors)
             ))
         } catch {
             showError(error)
@@ -441,7 +463,7 @@ final class AppState {
                     result.restoredTabCount,
                     warningSuffix(result.warnings, errors: result.errors)
                 ),
-                isProblem: !(result.warnings.isEmpty && result.errors.isEmpty)
+                isProblem: Self.needsAttention(result.warnings, errors: result.errors)
             ))
         } catch {
             showError(error)
@@ -537,15 +559,29 @@ final class AppState {
             uniqueMessages.append(message)
         }
         let details = uniqueMessages.prefix(3).map { "• \($0)" }.joined(separator: "\n")
+        // A window on another display is information, not something to act on.
+        guard Self.needsAttention(warnings, errors: errors) else { return "\n\(details)" }
         return L10n.text("common.attention_count", issueCount)
             + (details.isEmpty ? "" : "\n\(details)")
+    }
+
+    /// Whether a result asks for the user's attention. Everything was saved or opened
+    /// when the only warnings are about placement: a window moved to another
+    /// display, a frame or view mode not taken over exactly.
+    static func needsAttention(_ warnings: [WorkspaceWarning], errors: [WorkspaceOperationError]) -> Bool {
+        let informational: Set<WorkspaceWarningCode> = [.displayUnavailable, .viewModeUnavailable]
+        return !errors.isEmpty || warnings.contains { !informational.contains($0.code) }
     }
 
     /// Shows an outcome where the user will see it. While the main window or the save
     /// prompt is open (and menu-bar-only mode is off), that window shows it as before;
     /// otherwise a banner or, for problems, an alert appears without any window.
+    /// Shows a notice in the library window only while the user works in Fensterbank.
+    /// After a click on the Finder button or in the menu bar the app is in the
+    /// background, and a notice there must not pull the window to the front.
     private func present(_ notice: UserFacingNotice) {
-        if !AppDelegate.isMenuBarOnly, pendingMenuSave != nil || AppDelegate.isMainWindowVisible {
+        if !AppDelegate.isMenuBarOnly, NSApp.isActive,
+           pendingMenuSave != nil || AppDelegate.isMainWindowVisible {
             self.notice = notice
         } else {
             NoticePresenter.present(notice)

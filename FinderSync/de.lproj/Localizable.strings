@@ -2,5 +2,6 @@
 "menu.save_window" = "Dieses Fenster sichern";
 "menu.restore_header" = "Wiederherstellen";
 "menu.no_workspaces" = "Noch keine Arbeitsbereiche";
+"menu.rename" = "Arbeitsbereich umbenennen";
 "menu.delete" = "Arbeitsbereich löschen";
 "menu.open_app" = "Fensterbank öffnen …";

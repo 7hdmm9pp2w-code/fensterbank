@@ -47,6 +47,14 @@ struct MenuBarContent: View {
 
         if !appState.workspaces.isEmpty {
             Divider()
+            Menu(L10n.text("menu.rename_workspace")) {
+                ForEach(appState.workspaces) { workspace in
+                    Button(workspace.name) {
+                        Task { await appState.promptRename(workspace) }
+                    }
+                }
+            }
+            .disabled(appState.isOperating)
             Menu(L10n.text("menu.delete_workspace")) {
                 ForEach(appState.workspaces) { workspace in
                     Button(workspace.name) {
